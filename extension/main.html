@@ -12,6 +12,12 @@
 </head>
 
 <body>
+    <!--chrome bookmarks bar-->
+    <nav id="chromeBookmarksBar" aria-label="Bookmarks Bar">
+        <div id="chromeBookmarksTrack"></div>
+        <button type="button" id="chromeBookmarksOverflowBtn" class="chromeBookmarkItem chromeBookmarkOverflowBtn hidden" title="More bookmarks" aria-label="More bookmarks" aria-expanded="false">»</button>
+    </nav>
+
     <!--background-->
     <div id="backgroundImage"></div>
     <script src="js/main-background.js"></script>
@@ -53,5 +59,6 @@
 
     <!--external scripts-->
     <script src="js/main-search.js"></script>
+    <script src="js/chrome-bookmarks-bar.js"></script>
 </body>
 </html>

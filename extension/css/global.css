@@ -52,8 +52,8 @@ h1 {
 }
 h2 {
     font-family: 'tilt neon', var(--font);
-    font-size: 28pt;
-    margin: 10px;
+    font-size: 25pt;
+    margin: 9px;
 }
 h3 {
     font-family: 'poppins', var(--font);
@@ -344,5 +344,274 @@ dialog.nativeSystemDialog .nativeDialogBtnDanger:disabled {
     }
     dialog.nativeSystemDialog .nativeDialogBtnDanger:hover:not(:disabled) {
         background-color: #c5332b;
+    }
+}
+
+/* Interactive Onboarding Walkthrough (shared between main.html and settings.html) */
+#walkthroughOverlay {
+    position: fixed;
+    inset: 0;
+    z-index: 500;
+    pointer-events: auto;
+}
+
+#walkthroughBackdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.72);
+    transition: opacity 0.25s ease;
+    pointer-events: auto;
+}
+
+#walkthroughSpotlight {
+    position: fixed;
+    pointer-events: none;
+    border-radius: 14px;
+    border: 2px solid var(--green);
+    box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.72), 0 0 24px rgba(121, 186, 71, 0.6);
+    transition: top 0.28s cubic-bezier(0.2, 0, 0, 1),
+                left 0.28s cubic-bezier(0.2, 0, 0, 1),
+                width 0.28s cubic-bezier(0.2, 0, 0, 1),
+                height 0.28s cubic-bezier(0.2, 0, 0, 1),
+                border-radius 0.28s ease,
+                opacity 0.22s ease;
+    z-index: 510;
+}
+
+#walkthroughCard {
+    position: fixed;
+    z-index: 520;
+    width: 410px;
+    max-width: calc(100vw - 32px);
+    background-color: var(--dark1);
+    color: #ffffff;
+    border: 2px solid var(--dark3);
+    border-radius: 16px;
+    padding: 20px 22px;
+    box-sizing: border-box;
+    box-shadow: 0 14px 40px rgba(0, 0, 0, 0.65);
+    text-align: left;
+    transition: top 0.28s cubic-bezier(0.2, 0, 0, 1),
+                left 0.28s cubic-bezier(0.2, 0, 0, 1),
+                transform 0.28s cubic-bezier(0.2, 0, 0, 1);
+}
+
+.walkthroughHeader {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+}
+
+.walkthroughStepBadge {
+    font-family: 'tilt neon', var(--font);
+    font-size: 10pt;
+    color: var(--green);
+    background: rgba(121, 186, 71, 0.14);
+    border: 1px solid rgba(121, 186, 71, 0.4);
+    padding: 3px 10px;
+    border-radius: 20px;
+}
+
+.walkthroughSkipBtn {
+    background: transparent;
+    border: none;
+    color: #aaaaaa;
+    font-family: 'poppins', var(--font);
+    font-size: 9.5pt;
+    cursor: pointer;
+    padding: 4px 8px;
+    margin: 0;
+    border-radius: 6px;
+    transition: color 0.15s ease, background-color 0.15s ease;
+}
+
+.walkthroughSkipBtn:hover {
+    color: #ffffff;
+    background-color: var(--dark2);
+}
+
+.walkthroughTitle {
+    margin: 0 0 8px 0;
+    font-family: 'tilt neon', var(--font);
+    font-size: 16pt;
+    color: #ffffff;
+}
+
+.walkthroughBody {
+    margin: 0 0 18px 0;
+    font-family: 'poppins', var(--font);
+    font-size: 10.5pt;
+    line-height: 1.55;
+    color: #dddddd;
+}
+
+.walkthroughBody ul,
+.walkthroughBody ol {
+    margin: 8px 0 0 0;
+    padding-left: 18px;
+}
+
+.walkthroughBody li {
+    margin-bottom: 5px;
+}
+
+.walkthroughBody kbd {
+    display: inline-block;
+    padding: 1px 6px;
+    font-family: courier, monospace;
+    font-size: 9.5pt;
+    font-weight: 700;
+    color: #ffffff;
+    background-color: var(--dark3);
+    border: 1px solid #666666;
+    border-bottom-width: 2px;
+    border-radius: 4px;
+}
+
+.walkthroughFooter {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.walkthroughDots {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+}
+
+.walkthroughDot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background-color: var(--dark3);
+    cursor: pointer;
+    transition: background-color 0.2s ease, transform 0.2s ease;
+}
+
+.walkthroughDot.active {
+    background-color: var(--green);
+    transform: scale(1.25);
+}
+
+.walkthroughNavBtns {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.walkthroughBtn {
+    margin: 0;
+    padding: 7px 16px;
+    border-radius: 8px;
+    border: 2px solid;
+    font-family: var(--font);
+    font-size: 10pt;
+    color: #ffffff;
+    cursor: pointer;
+}
+
+.walkthroughBtnPrev {
+    background-color: var(--dark2);
+    border-color: var(--dark2) #1d1d1d #1d1d1d var(--dark2);
+}
+
+.walkthroughBtnPrev:active {
+    border-color: #1d1d1d var(--dark2) var(--dark2) #1d1d1d;
+}
+
+.walkthroughBtnNext {
+    background-color: var(--green);
+    border-color: var(--green) #517d2f #517d2f var(--green);
+}
+
+.walkthroughBtnNext:active {
+    border-color: #517d2f var(--green) var(--green) #517d2f;
+}
+
+.walkthroughChoiceBtns {
+    display: flex;
+    gap: 8px;
+    margin-top: 12px;
+}
+
+.walkthroughChoiceBtn {
+    flex: 1;
+    margin: 0;
+    padding: 8px 12px;
+    border-radius: 8px;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    background: var(--dark2);
+    color: #e8eaed;
+    font-family: 'Poppins', system-ui, sans-serif;
+    font-size: 9.5pt;
+    cursor: pointer;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.walkthroughChoiceBtn:hover {
+    background: var(--dark3);
+}
+
+.walkthroughChoiceBtn.active {
+    background: var(--green);
+    border-color: var(--green);
+    color: #ffffff;
+    font-weight: 600;
+}
+
+.walkthroughSettingsCta {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    margin: 0;
+    padding: 8px 14px;
+    border-radius: 8px;
+    border: 2px solid;
+    border-color: var(--blue) #2d5ba9 #2d5ba9 var(--blue);
+    background-color: var(--blue);
+    color: #ffffff;
+    font-family: var(--font);
+    font-size: 10pt;
+    cursor: pointer;
+    box-sizing: border-box;
+}
+
+.walkthroughSettingsCta:active {
+    border-color: #2d5ba9 var(--blue) var(--blue) #2d5ba9;
+}
+
+#walkthroughUpArrow {
+    display: none;
+    position: absolute;
+    top: -38px;
+    left: 50%;
+    transform: translateX(-50%);
+    pointer-events: none;
+    animation: walkthroughArrowBob 1.1s ease-in-out infinite;
+}
+
+#walkthroughCard.has-up-arrow #walkthroughUpArrow {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+#walkthroughUpArrow svg {
+    width: 30px;
+    height: 30px;
+    fill: var(--green);
+    filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.75));
+}
+
+@keyframes walkthroughArrowBob {
+    0%, 100% {
+        transform: translateX(-50%) translateY(0);
+    }
+    50% {
+        transform: translateX(-50%) translateY(-5px);
     }
 }

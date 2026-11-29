@@ -2,7 +2,7 @@
 // Loaded in <head> on both main.html and settings.html before page-specific scripts.
 
 // Current extension version (displayed in settings.html#feedback / footer)
-const versionNo = '0.2.0';
+const versionNo = '3.0.0';
 
 // Apply header & clock visibility class on <html> immediately before <body> renders to prevent flash
 (function applyInitialHeaderVisibility() {
@@ -14,6 +14,22 @@ const versionNo = '0.2.0';
         const showClockSetting = localStorage.getItem('showClock');
         if (showClockSetting === '"off"' || showClockSetting === 'off') {
             document.documentElement.classList.add('no-clock');
+        }
+        const showBookmarksBarSetting = localStorage.getItem('showChromeBookmarksBar');
+        if (showBookmarksBarSetting === '"off"' || showBookmarksBarSetting === 'off') {
+            document.documentElement.classList.add('no-chrome-bookmarks-bar');
+        }
+        const centerBookmarksBarSetting = localStorage.getItem('centerChromeBookmarksBar');
+        if (centerBookmarksBarSetting === '"off"' || centerBookmarksBarSetting === 'off') {
+            document.documentElement.classList.add('left-align-chrome-bookmarks-bar');
+        }
+        const hideBookmarksBarTextSetting = localStorage.getItem('hideChromeBookmarksBarText');
+        const legacyShowBookmarksBarTextSetting = localStorage.getItem('showChromeBookmarksBarText');
+        const shouldHideBarText = hideBookmarksBarTextSetting !== null
+            ? (hideBookmarksBarTextSetting === '"on"' || hideBookmarksBarTextSetting === 'on')
+            : (legacyShowBookmarksBarTextSetting === '"off"' || legacyShowBookmarksBarTextSetting === 'off');
+        if (shouldHideBarText) {
+            document.documentElement.classList.add('hide-chrome-bookmarks-bar-text');
         }
     } catch (e) {}
 })();
@@ -153,11 +169,15 @@ function parseFaviconTarget(urlOrDomain) {
         const hostname = parsed.hostname;
         const cleanDomain = hostname.replace(/^www\./, '').toLowerCase();
         const segments = parsed.pathname.split('/').filter(Boolean);
-        const firstSegment = (!isSearchTemplate && segments.length > 0) ? segments[0].toLowerCase() : '';
-        return { hostname, cleanDomain, firstSegment, isSearchTemplate };
+        const cleanSegments = segments.filter(s => !/TESTSEARCH|SEARCHTEXT|%s/i.test(s));
+        const firstSegment = (!isSearchTemplate && cleanSegments.length > 0) ? cleanSegments[0].toLowerCase() : '';
+        const pathname = (parsed.pathname || '/').replace(/\/+$/, '').toLowerCase() || '/';
+        const udm = parsed.searchParams.get('udm');
+        const tbm = parsed.searchParams.get('tbm');
+        return { hostname, cleanDomain, firstSegment, cleanSegments, pathname, isSearchTemplate, udm, tbm };
     } catch (e) {
         const fallbackHost = trimmed.split('/')[0].replace(/^www\./, '').toLowerCase();
-        return fallbackHost ? { hostname: fallbackHost, cleanDomain: fallbackHost, firstSegment: '', isSearchTemplate } : null;
+        return fallbackHost ? { hostname: fallbackHost, cleanDomain: fallbackHost, firstSegment: '', cleanSegments: [], pathname: '/', isSearchTemplate, udm: null, tbm: null } : null;
     }
 }
 
@@ -176,16 +196,28 @@ function loadFaviconWithFallback(img, urlOrDomain, size, fallbackSvg) {
 
     let { hostname, cleanDomain, firstSegment, isSearchTemplate } = target;
 
-    // 1. Main Google search domains (e.g. google.com, google.co.uk)
-    // Use the official full-bleed Google 'G' icon without whitespace padding
-    const isGoogleSearch = /^google\.[a-z.]+$/.test(cleanDomain);
-    if (isGoogleSearch) {
-        img.onerror = () => {
-            img.onerror = null;
-            img.src = fallbackSvg;
-        };
-        img.src = `https://t0.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.google.com&size=32`;
-        return;
+    // 1. Main Google Search only (e.g. google.com, google.co.uk, /search, /webhp)
+    // Use the official full-bleed Google 'G' icon without white background padding.
+    // Specific Google services on subpaths (e.g. /travel/flights, /finance, /maps) or
+    // Shopping query modes (?udm=28, ?tbm=shop) bypass this override so their own icons load.
+    const isGoogleSearchDomain = /^google\.[a-z.]+$/.test(cleanDomain);
+    const isGoogleSearchPath = target.pathname === '/' || target.pathname === '/search' || target.pathname === '/webhp' || target.pathname === '/ncr';
+    if (isGoogleSearchDomain && isGoogleSearchPath) {
+        if (target.udm === '28' || target.tbm === 'shop') {
+            hostname = 'shopping.google.com';
+            cleanDomain = 'shopping.google.com';
+            firstSegment = '';
+        } else {
+            img.onerror = () => {
+                img.onerror = null;
+                img.src = fallbackSvg;
+            };
+            img.src = `https://t0.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.google.com&size=32`;
+            return;
+        }
+    } else if (isGoogleSearchDomain && !firstSegment && target.cleanSegments && target.cleanSegments.length > 0) {
+        // Preserve Google subpath (e.g. 'travel' for /travel/flights?q=TESTSEARCH) even on search templates
+        firstSegment = target.cleanSegments[0].toLowerCase();
     }
 
     // 2. Microsoft Copilot (e.g. copilot.microsoft.com)
@@ -202,9 +234,12 @@ function loadFaviconWithFallback(img, urlOrDomain, size, fallbackSvg) {
     const learnedPathIcon = pathKey ? learnedMap[pathKey] : null;
     const learnedHostIcon = learnedMap[cleanDomain] || null;
 
-    // Build Google FaviconV2 URL (including the first path segment for bookmarks so subpath icons resolve)
-    const targetUrlForGoogle = (!isSearchTemplate && firstSegment)
-        ? `https://${hostname}/${firstSegment}`
+    // Build Google FaviconV2 URL (including subpath for bookmarks and non-search Google sub-apps so their icons resolve)
+    const googleSubpath = (isGoogleSearchDomain && !isGoogleSearchPath && target.cleanSegments && target.cleanSegments.length > 0)
+        ? target.cleanSegments.slice(0, 2).join('/')
+        : (!isSearchTemplate ? firstSegment : '');
+    const targetUrlForGoogle = googleSubpath
+        ? `https://${hostname}/${googleSubpath}`
         : `https://${hostname}`;
     const googleUrl = `https://t0.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=${encodeURIComponent(targetUrlForGoogle)}&size=${size || 32}`;
     const directIcoUrl = `https://${hostname}/favicon.ico`;
@@ -274,29 +309,233 @@ function loadFaviconWithFallback(img, urlOrDomain, size, fallbackSvg) {
     }
 }
 
-function extractDomainForFavicon(urlString) {
-    if (!urlString || typeof urlString !== 'string') return '';
-    let trimmed = urlString.trim();
-    if (!trimmed) return '';
-    if (!trimmed.startsWith('http://') && !trimmed.startsWith('https://')) {
-        trimmed = 'https://' + trimmed;
-    }
-    try {
-        return new URL(trimmed).hostname;
-    } catch (e) {
-        return '';
-    }
-}
-
 function updateSettingsCardFavicon(cardElement) {
     if (!cardElement) return;
     const img = cardElement.querySelector('.settingsCardFavicon');
     const urlInput = cardElement.querySelector('.searchUrl, .bookmarkUrl');
     if (!img) return;
     const rawValue = urlInput ? urlInput.value.trim() : '';
-    const isBookmark = urlInput && urlInput.classList.contains('bookmarkUrl');
-    const target = isBookmark ? rawValue : extractDomainForFavicon(rawValue);
-    loadFaviconWithFallback(img, target, 32, placeholderSvg);
+    loadFaviconWithFallback(img, rawValue, 32, placeholderSvg);
+}
+
+const KNOWN_MONOCHROME_DARK_DOMAINS = new Set([
+    'github.com',
+    'notion.so',
+    'x.com',
+    'apple.com',
+    'vercel.com',
+    'nextjs.org',
+    'medium.com',
+    'openai.com',
+    'threads.net'
+]);
+
+/**
+ * Inspects a loaded favicon on a 16x16 canvas (or falls back to known monochrome domains if CORS-tainted)
+ * and returns 'dark' (black silhouette on transparent), 'light' (white silhouette), or null (colorful / solid tile).
+ */
+function detectMonochromeFaviconTone(imgEl, url) {
+    try {
+        const canvas = document.createElement('canvas');
+        canvas.width = 16;
+        canvas.height = 16;
+        const ctx = canvas.getContext('2d', { willReadFrequently: true });
+        if (ctx) {
+            ctx.drawImage(imgEl, 0, 0, 16, 16);
+            const data = ctx.getImageData(0, 0, 16, 16).data;
+            let transparentPixels = 0;
+            let opaquePixels = 0;
+            let grayscalePixels = 0;
+            let brightPixels = 0;
+            let weightedLum = 0;
+            let totalAlpha = 0;
+
+            for (let i = 0; i < data.length; i += 4) {
+                const r = data[i];
+                const g = data[i + 1];
+                const b = data[i + 2];
+                const a = data[i + 3];
+                if (a <= 30) {
+                    transparentPixels++;
+                    continue;
+                }
+                opaquePixels++;
+                const spread = Math.max(r, g, b) - Math.min(r, g, b);
+                if (spread <= 28) {
+                    grayscalePixels++;
+                }
+                const lum = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+                if (lum > 150) {
+                    brightPixels++;
+                }
+                weightedLum += lum * a;
+                totalAlpha += a;
+            }
+
+            if (opaquePixels === 0) return null;
+
+            const avgLum = weightedLum / totalAlpha;
+            const hasTransparentBg = (transparentPixels / 256) >= 0.15;
+            const isGrayscale = (grayscalePixels / opaquePixels) >= 0.92;
+            const hasBrightContrast = (brightPixels / opaquePixels) >= 0.12;
+
+            if (hasTransparentBg) {
+                if (isGrayscale) {
+                    if (avgLum < 100) return 'dark';
+                    if (avgLum > 175) return 'light';
+                    return null;
+                }
+
+                // Catch dark colored icons (e.g. dark blue/navy like Meta) while skipping icons
+                // that already have bright/white contrast details (e.g. YouTube's white play triangle).
+                if (avgLum < 110 && !hasBrightContrast) return 'dark-color';
+                if (avgLum > 205) return 'light-color';
+            }
+
+            // Dark rounded-square tiles or dark icons with white interior details (e.g. Trello):
+            // lift brightness + subtle edge glow on dark bars without flipping white details black.
+            if (avgLum < 115) return 'dark-tile';
+            return null;
+        }
+    } catch (e) {
+        // Cross-origin image tainted the canvas; fall back to known monochrome domains
+    }
+
+    if (url && typeof url === 'string') {
+        try {
+            const host = new URL(url.startsWith('http') ? url : `https://${url}`).hostname.replace(/^www\./, '').toLowerCase();
+            if (KNOWN_MONOCHROME_DARK_DOMAINS.has(host)) return 'dark';
+        } catch (e) {}
+    }
+    return null;
+}
+
+const glassBgSampleCache = new Map();
+
+/**
+ * Samples the top half of the active background (solid color or wallpaper image) when
+ * Theme is Automatic ('default') and Style is Glass ('liquid-glass') to pick
+ * 'auto-light' (bright background) or 'auto-dark' (dark background).
+ */
+function resolveAutomaticGlassTheme(sourceEl, barTheme, barMaterial, callback) {
+    if (typeof callback !== 'function') return;
+    if (barTheme !== 'default' || barMaterial !== 'liquid-glass') {
+        callback(null);
+        return;
+    }
+
+    const evaluateRgb = (r, g, b) => {
+        const lum = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+        return lum >= 140 ? 'auto-light' : 'auto-dark';
+    };
+
+    let imageUrl = '';
+    if (sourceEl) {
+        const bgImg = sourceEl.style.backgroundImage || window.getComputedStyle(sourceEl).backgroundImage || '';
+        const match = bgImg.match(/url\(["']?([^"')]+)["']?\)/i);
+        if (match && match[1]) imageUrl = match[1];
+    }
+
+    if (!imageUrl) {
+        const selectedBg = localStorage.getItem('selectedBackground') || '';
+        if (selectedBg === 'background-light') {
+            callback(evaluateRgb(255, 255, 255));
+            return;
+        }
+        if (selectedBg === 'background-dark') {
+            callback(evaluateRgb(40, 40, 40));
+            return;
+        }
+        if (sourceEl) {
+            const bgCol = window.getComputedStyle(sourceEl).backgroundColor || '';
+            const rgbMatch = bgCol.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/i);
+            if (rgbMatch) {
+                callback(evaluateRgb(Number(rgbMatch[1]), Number(rgbMatch[2]), Number(rgbMatch[3])));
+                return;
+            }
+        }
+        callback(null);
+        return;
+    }
+
+    if (glassBgSampleCache.has(imageUrl)) {
+        const cached = glassBgSampleCache.get(imageUrl);
+        callback(cached ? evaluateRgb(cached.r, cached.g, cached.b) : null);
+        return;
+    }
+
+    const probe = new Image();
+    if (!imageUrl.startsWith('data:') && !imageUrl.startsWith('chrome-extension:')) {
+        probe.crossOrigin = 'anonymous';
+    }
+    probe.onload = () => {
+        try {
+            const canvas = document.createElement('canvas');
+            canvas.width = 16;
+            canvas.height = 16;
+            const ctx = canvas.getContext('2d', { willReadFrequently: true });
+            if (!ctx) {
+                callback(null);
+                return;
+            }
+            ctx.drawImage(probe, 0, 0, 16, 16);
+            const data = ctx.getImageData(0, 0, 16, 16).data;
+            const halfLength = data.length / 2; // Sample the top half of the background (bar + dropdown region)
+            let sumR = 0, sumG = 0, sumB = 0, count = 0;
+            for (let i = 0; i < halfLength; i += 4) {
+                if (data[i + 3] < 20) continue;
+                sumR += data[i];
+                sumG += data[i + 1];
+                sumB += data[i + 2];
+                count++;
+            }
+            if (count === 0) {
+                callback(null);
+                return;
+            }
+            const avg = { r: sumR / count, g: sumG / count, b: sumB / count };
+            glassBgSampleCache.set(imageUrl, avg);
+            callback(evaluateRgb(avg.r, avg.g, avg.b));
+        } catch (e) {
+            glassBgSampleCache.set(imageUrl, null);
+            callback(null);
+        }
+    };
+    probe.onerror = () => {
+        callback(null);
+    };
+    probe.src = imageUrl;
+}
+
+/**
+ * Pressing Enter inside a card's Name or URL input focuses the other field if it is still blank,
+ * or triggers `onSave()` when the other field already has a value.
+ */
+function attachCardEnterToSave(container, cardSelector, nameSelector, urlSelector, onSave) {
+    if (!container || container._hasEnterToSaveListener) return;
+    container._hasEnterToSaveListener = true;
+
+    container.addEventListener('keydown', (e) => {
+        if (e.key !== 'Enter' || e.isComposing) return;
+        const input = e.target.closest(`${nameSelector}, ${urlSelector}`);
+        if (!input) return;
+
+        const card = input.closest(cardSelector);
+        if (!card) return;
+
+        e.preventDefault();
+        const nameInput = card.querySelector(nameSelector);
+        const urlInput = card.querySelector(urlSelector);
+        const otherInput = input.matches(nameSelector) ? urlInput : nameInput;
+
+        if (otherInput && !otherInput.disabled && !otherInput.value.trim()) {
+            otherInput.focus();
+            return;
+        }
+        if (typeof onSave === 'function') {
+            onSave();
+        }
+    });
 }
 
 /** Returns the Amazon search URL matching the user's browser locale/timezone. */
@@ -321,7 +560,7 @@ function getLocalizedAmazonSearchUrl() {
 // default searches
 const defaultSearches = {
     "Google Maps":     { url: "https://maps.google.com/maps?q=TESTSEARCH", state: "on" },
-    "Google Shopping": { url: "https://shopping.google.com/search?q=TESTSEARCH", state: "on" },
+    "Google Shopping": { url: "https://www.google.com/search?udm=28&q=TESTSEARCH", state: "on" },
     "YouTube":         { url: "https://www.youtube.com/results?search_query=TESTSEARCH", state: "on" },
     "Amazon":          { url: getLocalizedAmazonSearchUrl(), state: "on" },
     "Wikipedia":       { url: "https://en.wikipedia.org/wiki/TESTSEARCH", state: "on" }
@@ -345,12 +584,14 @@ const defaultRightBookmarks = {
 
 // Menu items
 const menuPages = {
-    'search':     'buttonNavigationSearch',
-    'bookmarks':  'buttonNavigationBookmarks',
-    'background': 'buttonNavigationBackground',
-    'general':    'buttonNavigationGeneral',
-    'feedback':   'buttonNavigationFeedback',
-    'exts':       'buttonNavigationExtensions'
+    'search':        'buttonNavigationSearch',
+    'bookmarks':     'buttonNavigationBookmarks',
+    'bookmarks-bar': 'buttonNavigationBookmarksBar',
+    'background':    'buttonNavigationBackground',
+    'general':       'buttonNavigationGeneral',
+    'user-guide':    'buttonNavigationUserGuide',
+    'feedback':      'buttonNavigationFeedback',
+    'exts':          'buttonNavigationExtensions'
 };
 
 // Background image manifest & URL helpers (synced from GitHub with offline defaults)

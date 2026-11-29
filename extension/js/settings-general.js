@@ -66,9 +66,27 @@ function setupSettingToggle(elementId, storageKey, defaultValue = 'on') {
 function setupAllToggles() {
     setupSettingToggle('showClockCheckbox', 'showClock', 'on');
     setupSettingToggle('showLogoCheckbox', 'showLogo', 'on');
+    if (localStorage.getItem('hideChromeBookmarksBarText') === null && localStorage.getItem('showChromeBookmarksBarText') !== null) {
+        const legacyShow = localStorage.getItem('showChromeBookmarksBarText');
+        const migratedHide = (legacyShow === '"off"' || legacyShow === 'off') ? 'on' : 'off';
+        localStorage.setItem('hideChromeBookmarksBarText', JSON.stringify(migratedHide));
+        localStorage.removeItem('showChromeBookmarksBarText');
+    }
     setupSettingToggle('deleteWarningCheckbox', 'deleteWarning', 'on');
     setupClockFormatSelector();
 }
+
+// Allow clicking the label text next to any toggle in General or Bookmarks Bar settings
+document.addEventListener('click', (e) => {
+    const labelText = e.target.closest('#general .generalToggleRow > p, #bookmarks-bar .generalToggleRow > p');
+    if (!labelText) return;
+    const row = labelText.closest('.generalToggleRow');
+    if (!row || row.classList.contains('is-disabled')) return;
+    const checkbox = row.querySelector('input[type="checkbox"]');
+    if (checkbox && !checkbox.disabled) {
+        checkbox.click();
+    }
+});
 
 /** Initializes the 12hr / 24hr segmented buttons and hides them when the Home Clock is turned off. */
 function setupClockFormatSelector() {
@@ -140,11 +158,65 @@ function getGeneralSettingsObj() {
         try { showClock = JSON.parse(rawShowClock); } catch(e) { showClock = rawShowClock; }
     }
 
+    let showChromeBookmarksBar = 'on';
+    const rawShowBookmarksBar = localStorage.getItem('showChromeBookmarksBar');
+    if (rawShowBookmarksBar !== null) {
+        try { showChromeBookmarksBar = JSON.parse(rawShowBookmarksBar); } catch(e) { showChromeBookmarksBar = rawShowBookmarksBar; }
+    }
+
+    let centerChromeBookmarksBar = 'on';
+    const rawCenterBookmarksBar = localStorage.getItem('centerChromeBookmarksBar');
+    if (rawCenterBookmarksBar !== null) {
+        try { centerChromeBookmarksBar = JSON.parse(rawCenterBookmarksBar); } catch(e) { centerChromeBookmarksBar = rawCenterBookmarksBar; }
+    }
+
+    let hideChromeBookmarksBarText = 'off';
+    const rawHideBookmarksBarText = localStorage.getItem('hideChromeBookmarksBarText');
+    if (rawHideBookmarksBarText !== null) {
+        try { hideChromeBookmarksBarText = JSON.parse(rawHideBookmarksBarText); } catch(e) { hideChromeBookmarksBarText = rawHideBookmarksBarText; }
+    } else {
+        const legacyShow = localStorage.getItem('showChromeBookmarksBarText');
+        if (legacyShow === '"off"' || legacyShow === 'off') hideChromeBookmarksBarText = 'on';
+    }
+
     let clockTimeFormat = '24h';
     const rawFormat = localStorage.getItem('clockTimeFormat');
     if (rawFormat !== null) {
         try { clockTimeFormat = JSON.parse(rawFormat); } catch(e) { clockTimeFormat = rawFormat; }
     }
+
+    let chromeBookmarksBarShape = 'bar';
+    const rawBarShape = localStorage.getItem('chromeBookmarksBarShape');
+    if (rawBarShape !== null) {
+        try { chromeBookmarksBarShape = JSON.parse(rawBarShape); } catch(e) { chromeBookmarksBarShape = rawBarShape; }
+    }
+
+    let chromeBookmarksBarTheme = 'default';
+    const rawBarTheme = localStorage.getItem('chromeBookmarksBarTheme');
+    if (rawBarTheme !== null) {
+        try { chromeBookmarksBarTheme = JSON.parse(rawBarTheme); } catch(e) { chromeBookmarksBarTheme = rawBarTheme; }
+    }
+    if (!['default', 'light', 'dark'].includes(chromeBookmarksBarTheme)) chromeBookmarksBarTheme = 'default';
+
+    let chromeBookmarksBarMaterial = 'solid';
+    const rawBarMat = localStorage.getItem('chromeBookmarksBarMaterial');
+    if (rawBarMat !== null) {
+        try { chromeBookmarksBarMaterial = JSON.parse(rawBarMat); } catch(e) { chromeBookmarksBarMaterial = rawBarMat; }
+    }
+
+    let chromeBookmarksBarBorder = 'none';
+    const rawBarBorder = localStorage.getItem('chromeBookmarksBarBorder');
+    if (rawBarBorder !== null) {
+        try { chromeBookmarksBarBorder = JSON.parse(rawBarBorder); } catch(e) { chromeBookmarksBarBorder = rawBarBorder; }
+    }
+
+    let chromeBookmarksBarScale = 1;
+    const rawBarScale = localStorage.getItem('chromeBookmarksBarScale');
+    if (rawBarScale !== null) {
+        try { chromeBookmarksBarScale = parseFloat(JSON.parse(rawBarScale)); } catch(e) { chromeBookmarksBarScale = parseFloat(rawBarScale); }
+    }
+    if (Number.isNaN(chromeBookmarksBarScale)) chromeBookmarksBarScale = 1;
+    chromeBookmarksBarScale = Math.min(1.5, Math.max(0.75, chromeBookmarksBarScale));
 
     const selectedBackground = localStorage.getItem('selectedBackground') || 'background-random';
     const selectedRandomOption = localStorage.getItem('selectedRandomOption') || 'background-daily';
@@ -155,6 +227,14 @@ function getGeneralSettingsObj() {
         deleteWarning: deleteWarning === 'off' ? 'off' : 'on',
         showLogo: showLogo === 'off' ? 'off' : 'on',
         showClock: showClock === 'off' ? 'off' : 'on',
+        showChromeBookmarksBar: showChromeBookmarksBar === 'off' ? 'off' : 'on',
+        centerChromeBookmarksBar: centerChromeBookmarksBar === 'off' ? 'off' : 'on',
+        hideChromeBookmarksBarText: hideChromeBookmarksBarText === 'on' ? 'on' : 'off',
+        chromeBookmarksBarShape: chromeBookmarksBarShape,
+        chromeBookmarksBarTheme: chromeBookmarksBarTheme,
+        chromeBookmarksBarMaterial: chromeBookmarksBarMaterial,
+        chromeBookmarksBarBorder: chromeBookmarksBarBorder,
+        chromeBookmarksBarScale: chromeBookmarksBarScale,
         clockTimeFormat: clockTimeFormat,
         selectedBackground: selectedBackground,
         selectedRandomOption: selectedRandomOption,
@@ -373,8 +453,43 @@ function processImport(rawInput) {
             const showClockVal = parsedGeneral.showClock === 'off' ? 'off' : 'on';
             localStorage.setItem('showClock', JSON.stringify(showClockVal));
         }
+        if (typeof parsedGeneral.showChromeBookmarksBar !== 'undefined') {
+            const showBarVal = parsedGeneral.showChromeBookmarksBar === 'off' ? 'off' : 'on';
+            localStorage.setItem('showChromeBookmarksBar', JSON.stringify(showBarVal));
+        }
+        if (typeof parsedGeneral.centerChromeBookmarksBar !== 'undefined') {
+            const centerBarVal = parsedGeneral.centerChromeBookmarksBar === 'off' ? 'off' : 'on';
+            localStorage.setItem('centerChromeBookmarksBar', JSON.stringify(centerBarVal));
+        }
+        if (typeof parsedGeneral.hideChromeBookmarksBarText !== 'undefined') {
+            const hideBarTextVal = parsedGeneral.hideChromeBookmarksBarText === 'on' ? 'on' : 'off';
+            localStorage.setItem('hideChromeBookmarksBarText', JSON.stringify(hideBarTextVal));
+            localStorage.removeItem('showChromeBookmarksBarText');
+        } else if (typeof parsedGeneral.showChromeBookmarksBarText !== 'undefined') {
+            const hideBarTextVal = parsedGeneral.showChromeBookmarksBarText === 'off' ? 'on' : 'off';
+            localStorage.setItem('hideChromeBookmarksBarText', JSON.stringify(hideBarTextVal));
+            localStorage.removeItem('showChromeBookmarksBarText');
+        }
         if (typeof parsedGeneral.clockTimeFormat === 'string' && parsedGeneral.clockTimeFormat) {
             localStorage.setItem('clockTimeFormat', JSON.stringify(parsedGeneral.clockTimeFormat));
+        }
+        if (typeof parsedGeneral.chromeBookmarksBarShape === 'string' && parsedGeneral.chromeBookmarksBarShape) {
+            localStorage.setItem('chromeBookmarksBarShape', JSON.stringify(parsedGeneral.chromeBookmarksBarShape));
+        }
+        if (typeof parsedGeneral.chromeBookmarksBarTheme === 'string' && parsedGeneral.chromeBookmarksBarTheme) {
+            localStorage.setItem('chromeBookmarksBarTheme', JSON.stringify(parsedGeneral.chromeBookmarksBarTheme));
+        }
+        if (typeof parsedGeneral.chromeBookmarksBarMaterial === 'string' && parsedGeneral.chromeBookmarksBarMaterial) {
+            localStorage.setItem('chromeBookmarksBarMaterial', JSON.stringify(parsedGeneral.chromeBookmarksBarMaterial));
+        }
+        if (typeof parsedGeneral.chromeBookmarksBarBorder === 'string' && parsedGeneral.chromeBookmarksBarBorder) {
+            localStorage.setItem('chromeBookmarksBarBorder', JSON.stringify(parsedGeneral.chromeBookmarksBarBorder));
+        }
+        if (typeof parsedGeneral.chromeBookmarksBarScale !== 'undefined') {
+            const parsedScale = parseFloat(parsedGeneral.chromeBookmarksBarScale);
+            if (!Number.isNaN(parsedScale)) {
+                localStorage.setItem('chromeBookmarksBarScale', JSON.stringify(Math.min(1.5, Math.max(0.75, parsedScale))));
+            }
         }
         if (typeof parsedGeneral.selectedBackground === 'string' && parsedGeneral.selectedBackground) {
             localStorage.setItem('selectedBackground', parsedGeneral.selectedBackground);

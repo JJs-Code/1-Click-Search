@@ -5,9 +5,14 @@
     --canvas-padding: 65px;
 }
 
+html {
+    zoom: 0.9;
+}
+
 body {
     height: auto;
-    min-height: 100vh;
+    min-height: calc(100vh / 0.9);
+    font-size: 12pt;
     overflow-x: hidden;
     overflow-y: auto;
 }
@@ -84,7 +89,7 @@ body {
     gap: 0px;
     padding-top: 19px;
     padding-bottom: 19px;
-    transform: scale(1.5); 
+    transform: scale(1.5);
     fill: white;
     width: 24px;
     height: 24px;
@@ -128,7 +133,7 @@ section:target {
     right: 0;
     box-sizing: border-box;
     display: flow-root;
-    min-height: 100vh;
+    min-height: calc(100vh / 0.9);
     width: calc(100% - var(--sidebar-width));
     padding: 0 var(--canvas-padding) 40px var(--canvas-padding);
     background-color: var(--dark3);
@@ -136,6 +141,7 @@ section:target {
 .page-title {
     margin-top: 0;
     padding-top: 35px;
+    font-size: 28pt;
 }
 .page-desc {
     margin-top: 0;
@@ -283,6 +289,11 @@ input[type=radio] {
 #selectBackgroundRefresh label {
     display: flex;
     align-items: center;
+    cursor: pointer;
+}
+#selectBackgroundRefresh input[type="radio"],
+#selectBackgroundRefresh .randomOptions {
+    cursor: pointer;
 }
 #imageSelectContainer {
     margin: 0;
@@ -460,4 +471,10 @@ input:checked + .slider:before {
 }
 .slider.round:before {
     border-radius: 50%;
+}
+
+/* Range Sliders */
+input[type="range"] {
+    accent-color: var(--green);
+    cursor: pointer;
 }

@@ -1,11 +1,13 @@
 {
     "manifest_version": 3,
     "name": "1 Click Search: Multi Search Home Page",
-    "version": "0.2.0",
+    "version": "3.0.0",
     "permissions": [
         "search",
         "tabs",
-        "storage"
+        "storage",
+        "bookmarks",
+        "favicon"
     ],
     "background": {
         "service_worker": "js/background.js"

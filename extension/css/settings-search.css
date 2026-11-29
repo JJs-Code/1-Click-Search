@@ -173,8 +173,11 @@ button {
     cursor: pointer;
     transition: background 0.2s;
 }
-.buttonSides.activeSide {
+#buttonSideLeft.activeSide {
     background-color: var(--blue) !important;
+}
+#buttonSideRight.activeSide {
+    background-color: var(--green) !important;
 }
 .buttonSides:hover {
     background-color: #555555;

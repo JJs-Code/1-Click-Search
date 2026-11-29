@@ -10,6 +10,7 @@
     <link rel="stylesheet" href="css/settings.css">
     <link rel="stylesheet" href="css/settings-background.css">
     <link rel="stylesheet" href="css/settings-search.css">
+    <link rel="stylesheet" href="css/settings-bookmarks-bar.css">
     <link rel="stylesheet" href="css/settings-general.css">
 </head>
 
@@ -38,6 +39,12 @@
                 </svg>
                 <span class="menuTitle">Bookmarks</span>
             </a>
+            <a class="buttonMenuBackground" id="buttonNavigationBookmarksBar" href="#bookmarks-bar">
+                <svg class="buttonMenu icon">
+                    <use href="icons/bookmarks-bar.svg#icon"></use>
+                </svg>
+                <span class="menuTitle">Bookmarks Bar</span>
+            </a>
             <a class="buttonMenuBackground" id="buttonNavigationBackground" href="#background">
                 <svg class="buttonMenu icon">
                     <use href="icons/backgrounds.svg#icon"></use>
@@ -53,6 +60,13 @@
         </div>
 
         <div class="sidebar" id="bottom-buttons">
+            <a class="buttonMenuBackground" id="buttonNavigationUserGuide" href="#user-guide">
+                <svg class="buttonMenu icon">
+                    <use href="icons/user-guide.svg#icon"></use>
+                </svg>
+                <span class="menuTitle">User Guide</span>
+            </a>
+
             <a class="buttonMenuBackground" id="buttonNavigationFeedback" href="#feedback">
                 <svg class="buttonMenu icon">
                     <use href="icons/feedback.svg#icon"></use>
@@ -67,7 +81,7 @@
                 <span class="menuTitle">Other Useful<br>Extensions</span>
             </a>
 
-            <p id="version">Version 0.2.0</p>
+            <p id="version">Version 3.0.0</p>
         </div>
     </div>
 
@@ -156,6 +170,117 @@
             <div id="bookmarkDataCanvas">
                 <div id="bookmarkDataContainerLeft"></div>
                 <div id="bookmarkDataContainerRight" class="hidden"></div>   
+            </div>
+        </section>
+
+        <!-- BOOKMARKS BAR SECTION -->
+        <section id="bookmarks-bar">
+            <h2 class="page-title">Bookmarks Bar</h2>
+            <div class="page-desc bookmarksBarDescGroup">
+                <p class="bookmarksBarDescLine">This bookmarks bar only appears on the New Tab page, keeping your browsing clutter-free.</p>
+                <p class="bookmarksBarDescLine">Your browser's built-in bookmarks bar is either shown on every website or hidden everywhere, so this option lets you keep it on the New Tab page only.</p>
+                <p class="bookmarksBarDescLine bookmarksBarShortcutLine">
+                    Press
+                    <span class="inlineShortcutGroup">
+                        <kbd class="keycap">Ctrl</kbd><span class="shortcutPlus">+</span><kbd class="keycap">Shift</kbd><span class="shortcutPlus">+</span><kbd class="keycap">B</kbd>
+                    </span>
+                    to hide your browser's bar so they don't double up.
+                </p>
+                <p class="bookmarksBarDescLine bookmarksBarShortcutLineLast">
+                    Press
+                    <span class="inlineShortcutGroup">
+                        <kbd class="keycap">Alt</kbd><span class="shortcutPlus">+</span><kbd class="keycap">B</kbd>
+                    </span>
+                    to toggle this New Tab bookmarks bar anytime.
+                </p>
+                <p class="bookmarksBarDescLine">Customize the shape, theme, and style below.</p>
+            </div>
+
+            <div class="bookmarksBarPageContainer">
+                <div id="bookmarksBarPreviewStage">
+                    <div id="bookmarksBarPreviewBar">
+                        <div id="bookmarksBarPreviewTrack"></div>
+                    </div>
+                    <div id="bookmarksBarPreviewHiddenHint">Bookmarks bar is currently hidden (Alt+B to toggle)</div>
+                </div>
+
+                <div class="generalTogglesGroup bookmarksBarTogglesCentered">
+                    <div class="horizontalFlexLeftCenter generalToggleRow">
+                        <label class="switch">
+                            <input type="checkbox" title="" class="on-off" id="showChromeBookmarksBarCheckbox" checked>
+                            <span class="slider round"></span>
+                        </label>
+                        <p>Show bookmarks bar on home page <span class="shortcutHint">(Alt+B)</span></p>
+                    </div>
+
+                    <div class="horizontalFlexLeftCenter generalToggleRow bookmarksBarSubControl">
+                        <label class="switch">
+                            <input type="checkbox" title="" class="on-off" id="hideChromeBookmarksBarTextCheckbox">
+                            <span class="slider round"></span>
+                        </label>
+                        <p>Hide bookmark names on bookmarks bar</p>
+                    </div>
+
+                    <div class="horizontalFlexLeftCenter generalToggleRow bookmarksBarSubControl" id="centerBookmarksBarToggleRow">
+                        <label class="switch">
+                            <input type="checkbox" title="" class="on-off" id="centerChromeBookmarksBarCheckbox" checked>
+                            <span class="slider round"></span>
+                        </label>
+                        <p>Center bookmarks bar</p>
+                    </div>
+                    <p class="bookmarksBarAlignNotice hidden" id="bookmarksBarAlignNotice"></p>
+                </div>
+
+                <div class="bookmarksBarScaleControl bookmarksBarSubControl">
+                    <div class="flexSpaceBetween">
+                        <span>Bookmarks bar scale</span>
+                        <output for="bookmarksBarScaleSlider" id="bookmarksBarScaleValue">Current: 100%</output>
+                    </div>
+                    <input type="range" id="bookmarksBarScaleSlider" min="75" max="150" step="5" value="100" title="Bookmarks bar scale">
+                </div>
+
+                <table class="bookmarksBarOptionsTable bookmarksBarSubControl" aria-label="Bookmarks bar appearance">
+                    <thead>
+                        <tr>
+                            <th>Shape</th>
+                            <th>Theme</th>
+                            <th>Style</th>
+                            <th>Border</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>
+                                <div class="bookmarksBarColumnList" id="bookmarksBarShapeGroup">
+                                    <button type="button" class="bookmarksBarOptionBtn active" data-shape="bar">Bar</button>
+                                    <button type="button" class="bookmarksBarOptionBtn" data-shape="notch">Notch</button>
+                                    <button type="button" class="bookmarksBarOptionBtn" data-shape="island">Island</button>
+                                </div>
+                            </td>
+                            <td>
+                                <div class="bookmarksBarColumnList" id="bookmarksBarThemeGroup">
+                                    <button type="button" class="bookmarksBarOptionBtn active" data-theme="default">Auto</button>
+                                    <button type="button" class="bookmarksBarOptionBtn" data-theme="light">Light</button>
+                                    <button type="button" class="bookmarksBarOptionBtn" data-theme="dark">Dark</button>
+                                </div>
+                            </td>
+                            <td>
+                                <div class="bookmarksBarColumnList" id="bookmarksBarStyleGroup">
+                                    <button type="button" class="bookmarksBarOptionBtn active" data-material="solid">Solid</button>
+                                    <button type="button" class="bookmarksBarOptionBtn" data-material="frosted">Tinted</button>
+                                    <button type="button" class="bookmarksBarOptionBtn" data-material="liquid-glass">Glass</button>
+                                </div>
+                            </td>
+                            <td>
+                                <div class="bookmarksBarColumnList" id="bookmarksBarBorderGroup">
+                                    <button type="button" class="bookmarksBarOptionBtn active" data-border="none">None</button>
+                                    <button type="button" class="bookmarksBarOptionBtn" data-border="solid">Solid</button>
+                                    <button type="button" class="bookmarksBarOptionBtn" data-border="liquid">Liquid</button>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
             </div>
         </section>
 
@@ -294,19 +419,6 @@
                     </div>
                 </div>
 
-                <div class="verticalFlexLeft gap10" style="width: 100%;">
-                    <p class="margin0"><b>Walkthrough & Guide</b></p>
-                    <p class="margin0 bodyText">
-                        Take a quick interactive tour of the home page to learn how to switch between search bars, reorder items, drag to delete, and quickly access settings.
-                    </p>
-                    <button type="button" id="buttonStartWalkthrough">
-                        <svg>
-                            <use href="icons/walkthrough.svg#icon"></use>
-                        </svg>
-                        <span>Replay Walkthrough</span>
-                    </button>
-                </div>
-
                 <div class="verticalFlexLeft gap10">
                     <p class="margin0"><b>Backup, Restore & Reset Settings</b></p>
                     <p class="margin0 bodyText">
@@ -352,6 +464,234 @@
                     <div id="importExportTextarea" title="Live configuration preview"></div>
                 </div>
             </div>            
+        </section>
+
+        <!-- USER GUIDE SECTION -->
+        <section id="user-guide">
+            <h2 class="page-title">User Guide</h2>
+
+            <div class="userGuideContainer">
+                <div class="userGuideTopRow">
+                    <button type="button" id="buttonStartWalkthrough" class="userGuideTourBtn">
+                        <svg viewBox="0 0 24 24">
+                            <use href="icons/walkthrough.svg#icon"></use>
+                        </svg>
+                        <span>Play Quick Tour</span>
+                    </button>
+                    <a class="userGuideChangelogLink" target="_blank" href="https://github.com/JJs-Code/1-Click-Search/activity">
+                        <svg viewBox="0 0 24 24">
+                            <use href="icons/changelog.svg#icon"></use>
+                        </svg>
+                        <span>Changelog</span>
+                    </a>
+                </div>
+
+                <div class="userGuideHowToCard">
+                    <h3 class="userGuideCardTitle">Add a Search Bar for Any Website</h3>
+                    <div class="userGuideStepsGrid">
+                        <div class="ugStepItem">
+                            <span class="ugStepNum">1</span>
+                            <div class="ugStepText">
+                                <strong>Search <kbd class="keycap keycapInline">TESTSEARCH</kbd></strong>
+                                <span>Type it into any website's search box.</span>
+                            </div>
+                        </div>
+                        <div class="ugStepItem">
+                            <span class="ugStepNum">2</span>
+                            <div class="ugStepText">
+                                <strong>Copy the URL</strong>
+                                <span>Copy the full address of the results page.</span>
+                            </div>
+                        </div>
+                        <div class="ugStepItem">
+                            <span class="ugStepNum">3</span>
+                            <div class="ugStepText">
+                                <strong>Add New &amp; Paste</strong>
+                                <span>Open <b>Search</b> settings, click <b>Add New</b>, and paste into <b>Site url</b>.</span>
+                            </div>
+                        </div>
+                        <div class="ugStepItem">
+                            <span class="ugStepNum">4</span>
+                            <div class="ugStepText">
+                                <strong>Name &amp; Save</strong>
+                                <span>Give it a name and hit <b>Save</b> or press <kbd class="keycap keycapInline">Enter</kbd>.</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="userGuideFeatureGrid">
+                    <div class="userGuideFeatureCard">
+                        <div class="ugMiniPreview">
+                            <div class="ugMiniSearchPill">
+                                <span class="ugMiniSearchBadge">
+                                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                                        <path fill="#4285F4" d="M21.35 11.1H12v3.2h5.35c-.25 1.45-1.08 2.68-2.3 3.48v2.9h3.72c2.18-2.01 3.43-4.96 3.43-8.48 0-.74-.07-1.45-.2-2.1z"/>
+                                        <path fill="#34A853" d="M12 22c2.97 0 5.46-.98 7.28-2.66l-3.72-2.9c-.98.66-2.23 1.06-3.56 1.06-2.74 0-5.06-1.85-5.89-4.34H2.27v2.98C4.08 19.74 7.75 22 12 22z"/>
+                                        <path fill="#FBBC05" d="M6.11 13.16A6.01 6.01 0 0 1 5.8 11.2c0-.68.12-1.34.31-1.96V6.26H2.27A9.96 9.96 0 0 0 1.2 11.2c0 1.76.42 3.42 1.07 4.94l3.84-2.98z"/>
+                                        <path fill="#EA4335" d="M12 4.9c1.62 0 3.07.56 4.21 1.65l3.15-3.15C17.45 1.63 14.96.6 12 .6 7.75.6 4.08 2.86 2.27 6.26l3.84 2.98C6.94 6.75 9.26 4.9 12 4.9z"/>
+                                    </svg>
+                                </span>
+                                <span class="ugMiniSearchText">Search Google...</span>
+                            </div>
+                        </div>
+                        <h3 class="userGuideCardTitle">Search Bars</h3>
+                        <div class="ugActionList">
+                            <div class="ugActionRow">
+                                <span class="ugTrigger">Click icon</span>
+                                <span class="ugActionText">Open the website directly</span>
+                            </div>
+                            <div class="ugActionRow">
+                                <span class="ugTrigger">Drag icon</span>
+                                <span class="ugActionText">Reorder bars, or drag left to delete</span>
+                            </div>
+                            <div class="ugActionRow">
+                                <span class="ugTrigger">Right-click</span>
+                                <span class="ugActionText">Open Search Settings</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="userGuideFeatureCard">
+                        <div class="ugMiniPreview">
+                            <div class="ugMiniBookmarkList">
+                                <div class="ugMiniBookmarkChip">
+                                    <img src="icons/globe-blue.svg" alt="">
+                                    <span>Bookmark 1</span>
+                                </div>
+                                <div class="ugMiniBookmarkChip">
+                                    <img src="icons/globe-blue.svg" alt="">
+                                    <span>Bookmark 2</span>
+                                </div>
+                            </div>
+                        </div>
+                        <h3 class="userGuideCardTitle">Side Bookmarks</h3>
+                        <div class="ugActionList">
+                            <div class="ugActionRow">
+                                <span class="ugTrigger">Drag</span>
+                                <span class="ugActionText">Reorder, swap sides, or move to top bar</span>
+                            </div>
+                            <div class="ugActionRow">
+                                <span class="ugTrigger">Drag to bin</span>
+                                <span class="ugActionText">Drop on the top-left bin to delete</span>
+                            </div>
+                            <div class="ugActionRow">
+                                <span class="ugTrigger">Right-click</span>
+                                <span class="ugActionText">Open Bookmark Settings</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="userGuideFeatureCard">
+                        <div class="ugMiniPreview">
+                            <div class="ugMiniBar">
+                                <span class="ugMiniFolder">Folder</span>
+                                <span class="ugMiniBarItem">
+                                    <img src="icons/globe-blue.svg" alt="">
+                                    <span>Site 1</span>
+                                </span>
+                                <span class="ugMiniBarItem">
+                                    <img src="icons/globe-blue.svg" alt="">
+                                    <span>Site 2</span>
+                                </span>
+                            </div>
+                        </div>
+                        <h3 class="userGuideCardTitle">New Tab Bookmarks Bar</h3>
+                        <div class="ugActionList">
+                            <div class="ugActionRow">
+                                <span class="ugTrigger">New Tab only</span>
+                                <span class="ugActionText">Automatically hidden on websites</span>
+                            </div>
+                            <div class="ugActionRow">
+                                <span class="ugTrigger">Drag</span>
+                                <span class="ugActionText">Reorder, drop into folders, or move to sides</span>
+                            </div>
+                            <div class="ugActionRow">
+                                <span class="ugTrigger">Right-click</span>
+                                <span class="ugActionText">Add folders, hide names, or customize</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="userGuideFeatureCard">
+                        <div class="ugMiniPreview">
+                            <div class="ugMiniClock">
+                                <span class="ugMiniClockTime">14:35</span>
+                                <span class="ugMiniClockDate">Sunday, Nov 29</span>
+                            </div>
+                        </div>
+                        <h3 class="userGuideCardTitle">Clock</h3>
+                        <div class="ugActionList">
+                            <div class="ugActionRow">
+                                <span class="ugTrigger">Left-click</span>
+                                <span class="ugActionText">Open Search Settings</span>
+                            </div>
+                            <div class="ugActionRow">
+                                <span class="ugTrigger">Right-click</span>
+                                <span class="ugActionText">Open General Settings</span>
+                            </div>
+                            <div class="ugActionRow">
+                                <span class="ugTrigger">Format</span>
+                                <span class="ugActionText">Toggle 24hr / 12hr or hide in General</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="userGuideShortcutsCard">
+                    <h3 class="userGuideShortcutsTitle">Keyboard shortcuts</h3>
+                    <div class="userGuideShortcutsColumns">
+                        <div class="userGuideShortcutsCol">
+                            <div class="userGuideShortcutRow">
+                                <div class="shortcutKeyGroup">
+                                    <kbd class="keycap">/</kbd>
+                                </div>
+                                <span class="shortcutDesc">Focus top search bar</span>
+                            </div>
+                            <div class="userGuideShortcutRow">
+                                <div class="shortcutKeyGroup">
+                                    <kbd class="keycap">&uarr;</kbd>
+                                    <kbd class="keycap">&darr;</kbd>
+                                </div>
+                                <span class="shortcutDesc">Switch bars (keeps query)</span>
+                            </div>
+                            <div class="userGuideShortcutRow">
+                                <div class="shortcutKeyGroup">
+                                    <kbd class="keycap">Esc</kbd>
+                                </div>
+                                <span class="shortcutDesc">Clear text, or unfocus if empty</span>
+                            </div>
+                        </div>
+
+                        <div class="userGuideShortcutsCol">
+                            <div class="userGuideShortcutRow">
+                                <div class="shortcutKeyGroup">
+                                    <kbd class="keycap">Enter</kbd>
+                                </div>
+                                <span class="shortcutDesc">Search, or open typed URL directly</span>
+                            </div>
+                            <div class="userGuideShortcutRow">
+                                <div class="shortcutKeyGroup">
+                                    <kbd class="keycap">Alt</kbd>
+                                    <span class="shortcutPlus">+</span>
+                                    <kbd class="keycap">B</kbd>
+                                </div>
+                                <span class="shortcutDesc">Toggle New Tab Bookmarks Bar</span>
+                            </div>
+                            <div class="userGuideShortcutRow">
+                                <div class="shortcutKeyGroup">
+                                    <kbd class="keycap">Ctrl</kbd>
+                                    <span class="shortcutPlus">+</span>
+                                    <kbd class="keycap">Shift</kbd>
+                                    <span class="shortcutPlus">+</span>
+                                    <kbd class="keycap">B</kbd>
+                                </div>
+                                <span class="shortcutDesc">Toggle browser's built-in bar</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
         </section>
 
         <!-- SUGGESTIONS & FEEDBACK -->
@@ -529,6 +869,7 @@
     <script src="js/reference.js"></script>
     <script src="js/settings-background.js"></script>
     <script src="js/settings-general.js"></script>
+    <script src="js/settings-bookmarks-bar.js"></script>
     <script src="js/settings-search.js"></script>
     <script src="js/settings-bookmark.js"></script>
     <script src="js/settings.js"></script>

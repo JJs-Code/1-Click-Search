@@ -48,6 +48,10 @@ function initialiseBookmarkSettings() {
     renderBookmarkSide(bookmarkDataContainerRight, rightBookmarksData);
 
     setupBookmarkNavigation();
+    if (typeof attachCardEnterToSave === 'function') {
+        attachCardEnterToSave(bookmarkDataContainerLeft, '.bookmarkContainer', '.bookmarkName', '.bookmarkUrl', checkAndSaveBookmarks);
+        attachCardEnterToSave(bookmarkDataContainerRight, '.bookmarkContainer', '.bookmarkName', '.bookmarkUrl', checkAndSaveBookmarks);
+    }
     attachBookmarkCardEvents(bookmarkDataContainerLeft, 'bookmarkLeftData');
     attachBookmarkCardEvents(bookmarkDataContainerRight, 'bookmarkRightData');
     attachBookmarkDragListeners(bookmarkDataContainerLeft, 'bookmarkLeftData');
@@ -341,6 +345,7 @@ function attachBookmarkDragListeners(container, storageKey) {
 
         const startY = e.clientY;
         const startX = e.clientX;
+        const pageZoom = parseFloat(window.getComputedStyle(document.documentElement).zoom) || 1;
         let isDraggingActive = false;
         let placeholder = null;
         let grabOffsetY = 0;
@@ -357,8 +362,8 @@ function attachBookmarkDragListeners(container, storageKey) {
 
                 placeholder = document.createElement('div');
                 placeholder.className = 'bookmarkContainer drag-placeholder';
-                placeholder.style.height = cardRect.height + 'px';
-                placeholder.style.width = cardRect.width + 'px';
+                placeholder.style.height = (cardRect.height / pageZoom) + 'px';
+                placeholder.style.width = (cardRect.width / pageZoom) + 'px';
                 placeholder.style.marginTop = window.getComputedStyle(card).marginTop;
                 placeholder.style.marginBottom = window.getComputedStyle(card).marginBottom;
 
@@ -366,16 +371,16 @@ function attachBookmarkDragListeners(container, storageKey) {
 
                 card.classList.add('is-dragged-item');
                 card.style.position = 'fixed';
-                card.style.top = (moveEvent.clientY - grabOffsetY) + 'px';
-                card.style.left = cardRect.left + 'px';
-                card.style.width = cardRect.width + 'px';
-                card.style.height = cardRect.height + 'px';
+                card.style.top = ((moveEvent.clientY - grabOffsetY) / pageZoom) + 'px';
+                card.style.left = (cardRect.left / pageZoom) + 'px';
+                card.style.width = (cardRect.width / pageZoom) + 'px';
+                card.style.height = (cardRect.height / pageZoom) + 'px';
                 card.style.margin = '0';
                 card.style.zIndex = '100';
                 card.style.pointerEvents = 'none';
             }
 
-            card.style.top = (moveEvent.clientY - grabOffsetY) + 'px';
+            card.style.top = ((moveEvent.clientY - grabOffsetY) / pageZoom) + 'px';
 
             const afterElement = getDragAfterBookmarkElement(container, moveEvent.clientY);
             if (placeholder.nextElementSibling === afterElement) return;
@@ -395,7 +400,7 @@ function attachBookmarkDragListeners(container, storageKey) {
                 const firstTop = firstTops.get(el);
                 if (firstTop === undefined) return;
                 const lastTop = el.getBoundingClientRect().top;
-                const deltaY = firstTop - lastTop;
+                const deltaY = (firstTop - lastTop) / pageZoom;
 
                 if (Math.abs(deltaY) > 0.5) {
                     el.style.transition = 'none';
@@ -424,7 +429,7 @@ function attachBookmarkDragListeners(container, storageKey) {
 
             const targetRect = placeholder.getBoundingClientRect();
             card.style.transition = 'top 0.18s cubic-bezier(0.2, 0, 0, 1)';
-            card.style.top = targetRect.top + 'px';
+            card.style.top = (targetRect.top / pageZoom) + 'px';
 
             let cleanedUp = false;
             function finish() {

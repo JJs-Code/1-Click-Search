@@ -12,17 +12,19 @@ if (versionElem && typeof versionNo !== 'undefined') {
  * and initializes page-specific controls (toggles and active bookmark column).
  */
 function handleUrlNavigation() {
-    const currentUrl = window.location.href;    
+    const hashPage = (window.location.hash || '#search').replace('#', '');
     for (const pageName in menuPages) {
         const itemId = menuPages[pageName];
         const menuItemElement = document.getElementById(itemId);
-        if (menuItemElement) menuItemElement.classList.remove('active');
-        if (currentUrl.includes(pageName)) {
-            if (menuItemElement) menuItemElement.classList.add('active');
-        }      
+        if (menuItemElement) {
+            menuItemElement.classList.toggle('active', hashPage === pageName);
+        }
     }
     setTimeout(() => { 
-        if (typeof setupAllToggles === 'function') setupAllToggles(); 
+        if (typeof setupAllToggles === 'function') setupAllToggles();
+        if (typeof window.refreshBookmarksBarSettingsPage === 'function') {
+            window.refreshBookmarksBarSettingsPage();
+        }
         if (typeof setActiveBookmarkSideTab === 'function') {
             setActiveBookmarkSideTab(localStorage.getItem('activeBookmarkSide') === 'right' ? 'right' : 'left');
         }

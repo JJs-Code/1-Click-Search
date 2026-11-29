@@ -61,6 +61,11 @@
     const bookmarkContainerRight = document.getElementById('bookmarkContainerRight');
     let clockIntervalId          = null;
 
+    /** Returns the active CSS zoom factor on <html> so fixed/viewport coordinates stay aligned. */
+    function getPageZoom() {
+        return parseFloat(window.getComputedStyle(document.documentElement).zoom) || 1;
+    }
+
     /** Toggles the 'no-header' class to show/hide the top logo on the Home page. */
     function applyHeaderVisibility() {
         const showLogoSetting = localStorage.getItem('showLogo');
@@ -322,7 +327,7 @@
 
                 const img = document.createElement("img");
                 img.className = 'engine-icon';
-                loadFaviconWithFallback(img, rootDomain, 32, placeholderSvg);
+                loadFaviconWithFallback(img, key.url || rootDomain, 32, placeholderSvg);
 
                 anchor.appendChild(img);
                 inputContainer.appendChild(anchor);
@@ -554,6 +559,9 @@
         fitClockText();
         updateAllContainerHeights();
     });
+    window.addEventListener("chromeBookmarksBarVisibilityChanged", () => {
+        updateAllContainerHeights();
+    });
     if (window.visualViewport) {
         window.visualViewport.addEventListener("resize", () => {
             handleDynamicHide();
@@ -781,7 +789,7 @@
         searchBarsElement._hasMainDragListeners = true;
 
         searchBarsElement.addEventListener("mousedown", function(e) {
-            const handle = e.target.classList.contains('engine-icon') ? e.target : e.target.closest('.engine-icon');
+            const handle = e.target.closest('.inputContainer > a, .engine-icon');
             if (!handle || e.button !== 0) return;
 
             const card = handle.closest('.inputContainer');
@@ -815,6 +823,7 @@
             }
 
             let isDraggingActive = false;
+            const pageZoom = getPageZoom();
             let placeholder = null;
             let grabOffsetY = 0;
             let initialCardLeft = 0;
@@ -843,7 +852,7 @@
                     const firstTop = firstTops.get(el);
                     if (firstTop === undefined) return;
                     const lastTop = el.getBoundingClientRect().top;
-                    const deltaY = firstTop - lastTop;
+                    const deltaY = (firstTop - lastTop) / pageZoom;
 
                     if (Math.abs(deltaY) > 0.5) {
                         el.style.transition = 'none';
@@ -880,8 +889,8 @@
                 clearTimeout(cardReturnTimer);
                 card.classList.add('is-pending-delete');
                 card.style.transition = 'top 0.22s cubic-bezier(0.2, 0, 0, 1), left 0.22s cubic-bezier(0.2, 0, 0, 1), transform 0.22s cubic-bezier(0.2, 0, 0, 1), opacity 0.2s ease';
-                card.style.top = slotRect.top + 'px';
-                card.style.left = slotRect.left + 'px';
+                card.style.top = (slotRect.top / pageZoom) + 'px';
+                card.style.left = (slotRect.left / pageZoom) + 'px';
 
                 // Detach a duplicate search bar that shrinks to 250px wide and 4/5ths standard height and flies to the bin
                 if (flyingIcon) flyingIcon.remove();
@@ -889,10 +898,10 @@
                 flyingIcon.removeAttribute('id');
                 flyingIcon.className = 'inputContainer flying-mini-searchbar';
                 flyingIcon.style.position = 'fixed';
-                flyingIcon.style.left = currentCardRect.left + 'px';
-                flyingIcon.style.top = currentCardRect.top + 'px';
-                flyingIcon.style.width = currentCardRect.width + 'px';
-                flyingIcon.style.height = currentCardRect.height + 'px';
+                flyingIcon.style.left = (currentCardRect.left / pageZoom) + 'px';
+                flyingIcon.style.top = (currentCardRect.top / pageZoom) + 'px';
+                flyingIcon.style.width = (currentCardRect.width / pageZoom) + 'px';
+                flyingIcon.style.height = (currentCardRect.height / pageZoom) + 'px';
                 flyingIcon.style.transform = 'none';
                 flyingIcon.style.margin = '0';
                 flyingIcon.style.opacity = '1';
@@ -905,9 +914,9 @@
                 flyingIcon.offsetHeight;
                 const binRect = deleteBinButton.getBoundingClientRect();
                 const targetWidth = 250;
-                const targetHeight = Math.round(slotRect.height * 0.8);
-                const targetLeft = binRect.right - 2;
-                const targetTop = binRect.top + (binRect.height - targetHeight) / 2;
+                const targetHeight = Math.round((slotRect.height / pageZoom) * 0.8);
+                const targetLeft = (binRect.right / pageZoom) - 2;
+                const targetTop = (binRect.top / pageZoom) + ((binRect.height / pageZoom) - targetHeight) / 2;
                 flyingIcon.style.transition = 'left 0.22s cubic-bezier(0.2, 0, 0, 1), top 0.22s cubic-bezier(0.2, 0, 0, 1), width 0.22s cubic-bezier(0.2, 0, 0, 1), height 0.22s cubic-bezier(0.2, 0, 0, 1), opacity 0.2s ease';
                 flyingIcon.style.left = targetLeft + 'px';
                 flyingIcon.style.top = targetTop + 'px';
@@ -931,7 +940,7 @@
                     }
                 }
                 card.style.transition = 'top 0.18s cubic-bezier(0.2, 0, 0, 1), transform 0.18s cubic-bezier(0.2, 0, 0, 1), opacity 0.18s ease';
-                card.style.top = targetCardTop + 'px';
+                card.style.top = (targetCardTop / pageZoom) + 'px';
                 clearTimeout(cardReturnTimer);
                 cardReturnTimer = setTimeout(() => {
                     if (!inDeleteZone && isDraggingActive) {
@@ -943,8 +952,8 @@
                     const miniBarToRemove = flyingIcon;
                     flyingIcon = null;
                     miniBarToRemove.style.transition = 'left 0.18s cubic-bezier(0.2, 0, 0, 1), top 0.18s cubic-bezier(0.2, 0, 0, 1), width 0.18s cubic-bezier(0.2, 0, 0, 1), height 0.18s cubic-bezier(0.2, 0, 0, 1), opacity 0.18s ease';
-                    miniBarToRemove.style.left = initialCardLeft + 'px';
-                    miniBarToRemove.style.top = targetCardTop + 'px';
+                    miniBarToRemove.style.left = (initialCardLeft / pageZoom) + 'px';
+                    miniBarToRemove.style.top = (targetCardTop / pageZoom) + 'px';
                     miniBarToRemove.style.width = card.offsetWidth + 'px';
                     miniBarToRemove.style.height = card.offsetHeight + 'px';
                     miniBarToRemove.style.opacity = '0';
@@ -969,8 +978,8 @@
 
                     placeholder = document.createElement('div');
                     placeholder.className = 'inputContainer drag-placeholder';
-                    placeholder.style.height = cardRect.height + 'px';
-                    placeholder.style.width = cardRect.width + 'px';
+                    placeholder.style.height = (cardRect.height / pageZoom) + 'px';
+                    placeholder.style.width = (cardRect.width / pageZoom) + 'px';
                     placeholder.style.marginTop = window.getComputedStyle(card).marginTop;
                     placeholder.style.marginBottom = window.getComputedStyle(card).marginBottom;
 
@@ -987,10 +996,10 @@
                     }
 
                     const initialTop = Math.max(moveEvent.clientY - grabOffsetY, minAllowedCardTop);
-                    card.style.top = initialTop + 'px';
-                    card.style.left = initialCardLeft + 'px';
-                    card.style.width = cardRect.width + 'px';
-                    card.style.height = cardRect.height + 'px';
+                    card.style.top = (initialTop / pageZoom) + 'px';
+                    card.style.left = (initialCardLeft / pageZoom) + 'px';
+                    card.style.width = (cardRect.width / pageZoom) + 'px';
+                    card.style.height = (cardRect.height / pageZoom) + 'px';
                     card.style.margin = '0';
                     card.style.zIndex = '100';
                     card.style.pointerEvents = 'none';
@@ -1026,7 +1035,7 @@
                 } else if (inDeleteZone) {
                     exitSearchDeleteZone(moveEvent.clientY);
                 } else {
-                    card.style.top = targetTop + 'px';
+                    card.style.top = (targetTop / pageZoom) + 'px';
                 }
 
                 const afterElement = getDragAfterMainSearchElement(searchBarsElement, moveEvent.clientY);
@@ -1072,11 +1081,11 @@
                         deleteMainSearchByName(engineName);
                         updateAllContainerHeights();
 
-                        siblings.forEach(el => {
+                            siblings.forEach(el => {
                             const firstTop = firstTops.get(el);
                             if (firstTop === undefined) return;
                             const lastTop = el.getBoundingClientRect().top;
-                            const deltaY = firstTop - lastTop;
+                            const deltaY = (firstTop - lastTop) / pageZoom;
                             if (Math.abs(deltaY) > 0.5) {
                                 el.style.transition = 'none';
                                 el.style.transform = `translateY(${deltaY}px)`;
@@ -1094,17 +1103,17 @@
                             const miniBarToRemove = flyingIcon;
                             flyingIcon = null;
                             miniBarToRemove.style.transition = 'left 0.18s cubic-bezier(0.2, 0, 0, 1), top 0.18s cubic-bezier(0.2, 0, 0, 1), width 0.18s cubic-bezier(0.2, 0, 0, 1), height 0.18s cubic-bezier(0.2, 0, 0, 1), opacity 0.18s ease';
-                            miniBarToRemove.style.left = targetRect.left + 'px';
-                            miniBarToRemove.style.top = targetRect.top + 'px';
-                            miniBarToRemove.style.width = targetRect.width + 'px';
-                            miniBarToRemove.style.height = targetRect.height + 'px';
+                            miniBarToRemove.style.left = (targetRect.left / pageZoom) + 'px';
+                            miniBarToRemove.style.top = (targetRect.top / pageZoom) + 'px';
+                            miniBarToRemove.style.width = (targetRect.width / pageZoom) + 'px';
+                            miniBarToRemove.style.height = (targetRect.height / pageZoom) + 'px';
                             miniBarToRemove.style.opacity = '0';
                             setTimeout(() => miniBarToRemove.remove(), 185);
                         }
                         card.classList.remove('is-pending-delete');
                         card.style.transition = 'top 0.18s cubic-bezier(0.2, 0, 0, 1), left 0.18s cubic-bezier(0.2, 0, 0, 1), transform 0.18s cubic-bezier(0.2, 0, 0, 1), opacity 0.18s ease';
-                        card.style.top = targetRect.top + 'px';
-                        card.style.left = targetRect.left + 'px';
+                        card.style.top = (targetRect.top / pageZoom) + 'px';
+                        card.style.left = (targetRect.left / pageZoom) + 'px';
                         setTimeout(() => {
                             if (placeholder && placeholder.parentNode) {
                                 placeholder.parentNode.insertBefore(card, placeholder);
@@ -1140,8 +1149,8 @@
 
                 const targetRect = placeholder.getBoundingClientRect();
                 card.style.transition = 'top 0.18s cubic-bezier(0.2, 0, 0, 1), left 0.18s cubic-bezier(0.2, 0, 0, 1), transform 0.18s cubic-bezier(0.2, 0, 0, 1)';
-                card.style.top = targetRect.top + 'px';
-                card.style.left = targetRect.left + 'px';
+                card.style.top = (targetRect.top / pageZoom) + 'px';
+                card.style.left = (targetRect.left / pageZoom) + 'px';
                 card.style.transform = '';
 
                 let cleanedUp = false;
@@ -1192,7 +1201,7 @@
         }, true);
 
         searchBarsElement.addEventListener('contextmenu', function(e) {
-            const handle = e.target.closest('.engine-icon');
+            const handle = e.target.closest('.inputContainer > a, .engine-icon');
             if (!handle) return;
             e.preventDefault();
             openSettingsPage('search');
@@ -1319,10 +1328,12 @@
 
             const startY = e.clientY;
             const startX = e.clientX;
+            const pageZoom = getPageZoom();
             let isDraggingActive = false;
             let placeholder = null;
             let grabOffsetY = 0;
             let grabOffsetX = 0;
+            let externalBarDrop = null;
 
             function onMouseMove(moveEvent) {
                 if (!isDraggingActive) {
@@ -1338,8 +1349,8 @@
 
                     placeholder = document.createElement('div');
                     placeholder.className = 'bookmarkItemContainer drag-placeholder';
-                    placeholder.style.height = cardRect.height + 'px';
-                    placeholder.style.width = cardRect.width + 'px';
+                    placeholder.style.height = (cardRect.height / pageZoom) + 'px';
+                    placeholder.style.width = (cardRect.width / pageZoom) + 'px';
                     placeholder.style.marginTop = window.getComputedStyle(card).marginTop;
                     placeholder.style.marginBottom = window.getComputedStyle(card).marginBottom;
 
@@ -1347,21 +1358,53 @@
 
                     card.classList.add('is-dragged-item');
                     card.style.position = 'fixed';
-                    card.style.top = (moveEvent.clientY - grabOffsetY) + 'px';
-                    card.style.left = (moveEvent.clientX - grabOffsetX) + 'px';
-                    card.style.width = cardRect.width + 'px';
-                    card.style.height = cardRect.height + 'px';
+                    card.style.top = ((moveEvent.clientY - grabOffsetY) / pageZoom) + 'px';
+                    card.style.left = (cardRect.left / pageZoom) + 'px';
+                    card.style.width = (cardRect.width / pageZoom) + 'px';
+                    card.style.height = (cardRect.height / pageZoom) + 'px';
                     card.style.margin = '0';
                     card.style.zIndex = '300';
                     card.style.pointerEvents = 'none';
                 }
 
-                card.style.top = (moveEvent.clientY - grabOffsetY) + 'px';
-                card.style.left = (moveEvent.clientX - grabOffsetX) + 'px';
+                card.style.top = ((moveEvent.clientY - grabOffsetY) / pageZoom) + 'px';
+                card.style.left = ((moveEvent.clientX - grabOffsetX) / pageZoom) + 'px';
 
                 const overBin = isCursorOverDeleteBin(moveEvent.clientX, moveEvent.clientY);
                 setDeleteBinHover(overBin);
-                if (overBin) return;
+                if (overBin) {
+                    if (externalBarDrop && window.OneClickBookmarksBridge && window.OneClickBookmarksBridge.clearBarDrop) {
+                        window.OneClickBookmarksBridge.clearBarDrop();
+                        externalBarDrop = null;
+                    }
+                    card.style.visibility = '';
+                    return;
+                }
+
+                // Check if dragging over the Chrome Bookmarks Bar
+                const bridge = window.OneClickBookmarksBridge;
+                const titleEl = card.querySelector('.bookmarkTitle');
+                const cardTitle = (titleEl ? titleEl.textContent.trim() : '') || card.href;
+                const barHit = (bridge && bridge.previewBarDrop)
+                    ? bridge.previewBarDrop(moveEvent.clientX, moveEvent.clientY, cardTitle, card.href)
+                    : null;
+                if (barHit) {
+                    externalBarDrop = barHit;
+                    card.style.visibility = 'hidden';
+                    if (placeholder && placeholder.style.display !== 'none') {
+                        placeholder.style.display = 'none';
+                        updateAllContainerHeights();
+                    }
+                    return;
+                } else if (externalBarDrop) {
+                    if (bridge && bridge.clearBarDrop) bridge.clearBarDrop();
+                    externalBarDrop = null;
+                    card.style.visibility = '';
+                    if (placeholder && placeholder.style.display === 'none') {
+                        placeholder.style.display = '';
+                        updateAllContainerHeights();
+                    }
+                }
 
                 const targetContainer = moveEvent.clientX < window.innerWidth / 2 ? bookmarkAreaLeft : bookmarkAreaRight;
                 const afterElement = getDragAfterMainBookmarkElement(targetContainer, moveEvent.clientY);
@@ -1387,7 +1430,7 @@
                     const firstTop = firstTops.get(el);
                     if (firstTop === undefined) return;
                     const lastTop = el.getBoundingClientRect().top;
-                    const deltaY = firstTop - lastTop;
+                    const deltaY = (firstTop - lastTop) / pageZoom;
 
                     if (Math.abs(deltaY) > 0.5) {
                         el.style.transition = 'none';
@@ -1415,6 +1458,29 @@
                     return;
                 }
 
+                if (externalBarDrop && window.OneClickBookmarksBridge && window.OneClickBookmarksBridge.commitBarDrop) {
+                    const dropAction = externalBarDrop;
+                    externalBarDrop = null;
+                    const titleElem = card.querySelector('.bookmarkTitle');
+                    const name = (titleElem ? titleElem.textContent.trim() : '') || card.href;
+                    const url = card.href;
+
+                    document.body.classList.remove('is-dragging');
+                    if (placeholder && placeholder.parentNode) placeholder.remove();
+
+                    card.style.transition = 'top 0.16s ease, left 0.16s ease, transform 0.16s ease, opacity 0.16s ease';
+                    card.style.top = (dropAction.rect.top / pageZoom) + 'px';
+                    card.style.left = (dropAction.rect.left / pageZoom) + 'px';
+                    card.style.transform = 'scale(0.35)';
+                    card.style.opacity = '0';
+
+                    card.remove();
+                    saveMainBookmarksOrder();
+                    updateAllContainerHeights();
+                    window.OneClickBookmarksBridge.commitBarDrop(name, url, dropAction);
+                    return;
+                }
+
                 const droppedInBin = isCursorOverDeleteBin(upEvent.clientX, upEvent.clientY);
                 if (droppedInBin) {
                     document.body.classList.remove('is-dragging');
@@ -1435,11 +1501,11 @@
 
                         deleteMainBookmarkItem(card);
 
-                        siblings.forEach(el => {
+                            siblings.forEach(el => {
                             const firstTop = firstTops.get(el);
                             if (firstTop === undefined) return;
                             const lastTop = el.getBoundingClientRect().top;
-                            const deltaY = firstTop - lastTop;
+                            const deltaY = (firstTop - lastTop) / pageZoom;
                             if (Math.abs(deltaY) > 0.5) {
                                 el.style.transition = 'none';
                                 el.style.transform = `translateY(${deltaY}px)`;
@@ -1454,8 +1520,8 @@
                     const restoreCard = () => {
                         const targetRect = placeholder.getBoundingClientRect();
                         card.style.transition = 'top 0.18s cubic-bezier(0.2, 0, 0, 1), left 0.18s cubic-bezier(0.2, 0, 0, 1)';
-                        card.style.top = targetRect.top + 'px';
-                        card.style.left = targetRect.left + 'px';
+                        card.style.top = (targetRect.top / pageZoom) + 'px';
+                        card.style.left = (targetRect.left / pageZoom) + 'px';
                         setTimeout(() => {
                             if (placeholder && placeholder.parentNode) {
                                 placeholder.parentNode.insertBefore(card, placeholder);
@@ -1483,8 +1549,8 @@
 
                 const targetRect = placeholder.getBoundingClientRect();
                 card.style.transition = 'top 0.18s cubic-bezier(0.2, 0, 0, 1), left 0.18s cubic-bezier(0.2, 0, 0, 1)';
-                card.style.top = targetRect.top + 'px';
-                card.style.left = targetRect.left + 'px';
+                card.style.top = (targetRect.top / pageZoom) + 'px';
+                card.style.left = (targetRect.left / pageZoom) + 'px';
 
                 let cleanedUp = false;
                 function finish() {
@@ -1539,6 +1605,140 @@
         });
     }
 
+    // Bridge for dragging bookmarks between Chrome Bookmarks Bar and Home Page side columns
+    let sideDropPlaceholder = null;
+    function ensureSideDropPlaceholder() {
+        if (!sideDropPlaceholder) {
+            sideDropPlaceholder = document.createElement('div');
+            sideDropPlaceholder.className = 'bookmarkItemContainer drag-placeholder';
+            const sample = document.querySelector('.bookmarkItemContainer:not(.drag-placeholder)');
+            const pageZoom = getPageZoom();
+            if (sample) {
+                const r = sample.getBoundingClientRect();
+                sideDropPlaceholder.style.width = (r.width / pageZoom) + 'px';
+                sideDropPlaceholder.style.height = (r.height / pageZoom) + 'px';
+            } else {
+                sideDropPlaceholder.style.width = '76px';
+                sideDropPlaceholder.style.height = '80px';
+            }
+        }
+        return sideDropPlaceholder;
+    }
+
+    function clearSideDrop() {
+        if (sideDropPlaceholder && sideDropPlaceholder.parentNode) {
+            sideDropPlaceholder.remove();
+            updateAllContainerHeights();
+        }
+        sideDropPlaceholder = null;
+    }
+
+    function previewSideDrop(mx, my) {
+        const candidates = [
+            { container: bookmarkContainerLeft, area: bookmarkAreaLeft },
+            { container: bookmarkContainerRight, area: bookmarkAreaRight }
+        ];
+
+        let matchedArea = null;
+        let matchedColRect = null;
+        for (const c of candidates) {
+            if (!c.container || !c.area) continue;
+            if (window.getComputedStyle(c.container).display === 'none') continue;
+            const rect = c.container.getBoundingClientRect();
+            if (rect.width <= 0 || rect.height <= 0) continue;
+            if (mx >= rect.left - 36 && mx <= rect.right + 36) {
+                matchedArea = c.area;
+                matchedColRect = rect;
+                break;
+            }
+        }
+
+        if (!matchedArea) {
+            clearSideDrop();
+            return null;
+        }
+
+        const ph = ensureSideDropPlaceholder();
+        const afterElement = getDragAfterMainBookmarkElement(matchedArea, my);
+        if (ph.parentNode !== matchedArea || ph.nextElementSibling !== afterElement) {
+            const pageZoom = getPageZoom();
+            const siblings = [
+                ...bookmarkAreaLeft.querySelectorAll('.bookmarkItemContainer:not(.is-dragged-item):not(.drag-placeholder)'),
+                ...bookmarkAreaRight.querySelectorAll('.bookmarkItemContainer:not(.is-dragged-item):not(.drag-placeholder)')
+            ];
+            const firstTops = new Map();
+            siblings.forEach(el => firstTops.set(el, el.getBoundingClientRect().top));
+
+            if (afterElement == null) {
+                matchedArea.appendChild(ph);
+            } else {
+                matchedArea.insertBefore(ph, afterElement);
+            }
+
+            updateAllContainerHeights();
+
+            siblings.forEach(el => {
+                const firstTop = firstTops.get(el);
+                if (firstTop === undefined) return;
+                const lastTop = el.getBoundingClientRect().top;
+                const deltaY = (firstTop - lastTop) / pageZoom;
+                if (Math.abs(deltaY) > 0.5) {
+                    el.style.transition = 'none';
+                    el.style.transform = `translateY(${deltaY}px)`;
+                    el.offsetHeight;
+                    el.style.transition = 'transform 0.22s cubic-bezier(0.2, 0, 0, 1)';
+                    el.style.transform = '';
+                    const onEnd = () => {
+                        el.style.transition = '';
+                        el.removeEventListener('transitionend', onEnd);
+                    };
+                    el.addEventListener('transitionend', onEnd);
+                }
+            });
+        }
+
+        return {
+            placeholderRect: ph.getBoundingClientRect(),
+            columnRect: matchedColRect
+        };
+    }
+
+    function commitSideDrop(node) {
+        if (!sideDropPlaceholder || !sideDropPlaceholder.parentNode || !node || !node.url) {
+            clearSideDrop();
+            return false;
+        }
+
+        const name = (node.title && node.title.trim()) || node.url;
+        const bookmarkLink = document.createElement('a');
+        bookmarkLink.className = 'bookmarkItemContainer';
+        bookmarkLink.href = node.url;
+
+        const img = document.createElement('img');
+        img.className = 'bookmarkImage';
+        loadFaviconWithFallback(img, node.url, 64, placeholderSvg);
+        bookmarkLink.appendChild(img);
+
+        const title = document.createElement('p');
+        title.className = 'bookmarkTitle';
+        title.textContent = name;
+        bookmarkLink.appendChild(title);
+
+        sideDropPlaceholder.parentNode.insertBefore(bookmarkLink, sideDropPlaceholder);
+        sideDropPlaceholder.remove();
+        sideDropPlaceholder = null;
+
+        saveMainBookmarksOrder();
+        updateAllContainerHeights();
+        return true;
+    }
+
+    window.OneClickBookmarksBridge = Object.assign(window.OneClickBookmarksBridge || {}, {
+        previewSideDrop,
+        clearSideDrop,
+        commitSideDrop
+    });
+
     window.addEventListener('dragstart', function(e) {
         if (document.body.classList.contains('is-dragging') ||
             (e.target && (e.target.classList.contains('engine-icon') || e.target.closest('.bookmarkItemContainer')))) {
@@ -1567,7 +1767,8 @@
         const firstBar = searchBars[0];
         const barHeight = firstBar.offsetHeight || 48;
         const totalItemsWithClock = searchBarCount + 1;
-        const viewportHeight = window.visualViewport ? window.visualViewport.height : window.innerHeight;
+        const barOffset = document.documentElement.classList.contains('no-chrome-bookmarks-bar') ? 0 : 36;
+        const viewportHeight = ((window.visualViewport ? window.visualViewport.height : window.innerHeight) / getPageZoom()) - barOffset;
         const containerHeight = Math.min(viewportHeight, totalItemsWithClock * 150);
         const gapWithClock = (containerHeight - totalItemsWithClock * barHeight) / (totalItemsWithClock + 1);
 
@@ -1590,7 +1791,7 @@
         );
         const childCount = visibleChildren.length;
         const calculatedHeight = childCount * gap;
-        const viewportHeight = window.visualViewport ? window.visualViewport.height : window.innerHeight;
+        const viewportHeight = (window.visualViewport ? window.visualViewport.height : window.innerHeight) / getPageZoom();
         const maxHeight = viewportHeight;
         const finalHeight = calculatedHeight > maxHeight ? maxHeight : calculatedHeight;
         container.style.maxHeight = finalHeight + 'px';
@@ -1617,8 +1818,9 @@
 
         const standardGap = 135;
         const naturalHeight = childCount * standardGap;
-        const viewportHeight = window.visualViewport ? window.visualViewport.height : window.innerHeight;
-        const topBarHeight = 78;
+        const viewportHeight = (window.visualViewport ? window.visualViewport.height : window.innerHeight) / getPageZoom();
+        const barOffset = document.documentElement.classList.contains('no-chrome-bookmarks-bar') ? 0 : 36;
+        const topBarHeight = 78 + barOffset;
         const bottomBuffer = 18;
 
         // When centered vertically in the viewport, the top of the bookmarks container would be:
@@ -1669,90 +1871,97 @@
 
     // --- Interactive Onboarding Walkthrough ---
 
-    /** Launches the step-by-step spotlight walkthrough overlay on the Home page. */
+    /** Launches the 4-step spotlight walkthrough overlay on the Home page. */
     function startMainWalkthrough() {
         const existingOverlay = document.getElementById('walkthroughOverlay');
         if (existingOverlay) existingOverlay.remove();
 
-        const clockBar = document.getElementById('homeClockBar');
-        const isClockVisible = clockBar && window.getComputedStyle(clockBar).display !== 'none' && !document.documentElement.classList.contains('no-clock');
-
         const steps = [
             {
-                title: 'Welcome to 1 Click Search',
-                body: 'Your new multi-search home page! Search across your favourite websites in one click and keep your most-used bookmarks right at your fingertips.',
-                getTarget: () => null,
-                padding: 0,
-                radius: '16px'
-            }
-        ];
-
-        if (isClockVisible) {
-            steps.push({
-                title: 'Home Clock & Fast Shortcuts',
-                body: 'The live clock keeps you on schedule, but it also doubles as a fast settings shortcut:<ul><li><b>Left-click</b> anywhere on the clock to jump straight to <b>Search Settings</b></li><li><b>Right-click</b> to open <b>General Settings</b> to switch between 12hr / 24hr formats or hide the clock</li></ul>',
-                getTarget: () => document.getElementById('homeClockBar'),
-                padding: 8,
-                radius: '14px'
-            });
-        }
-
-        steps.push(
-            {
-                title: 'Pinned Default Search & Shortcuts',
-                body: 'The top search bar is permanently <b>pinned</b> to your browser\'s default search engine (Google, Bing, DuckDuckGo, etc.).<br><br>Type a search and press <kbd>Enter</kbd> (or paste any URL to go straight there). Press <kbd>/</kbd> anywhere to start searching, <kbd>Esc</kbd> to clear, or use <kbd>↑</kbd> / <kbd>↓</kbd> to carry your text between bars!',
+                title: 'Search Bars',
+                body: '<p style="margin:0 0 8px 0;">Type in any bar and press <kbd>Enter</kbd> to search that site directly.</p><ul><li>Press <kbd>/</kbd> to focus anytime, or <kbd>&uarr;</kbd> / <kbd>&darr;</kbd> to switch bars</li><li>Type any URL + <kbd>Enter</kbd> to open it directly</li></ul>',
                 getTarget: () => document.getElementById('container-browser_default') || searchBarsElement.querySelector('.inputContainer:not(#container-clock_widget)'),
                 padding: 10,
                 radius: '34px'
             },
             {
-                title: 'Site Icons: Click, Drag & Right-Click',
-                body: 'Each custom search bar\'s site icon has three handy actions:<ul><li><b>Left-click</b> to go straight to that website\'s home page</li><li><b>Click & drag</b> up or down to reorder your search bars</li><li><b>Right-click</b> to jump directly to Search Bars settings</li></ul>',
+                title: 'New Tab Bookmarks Bar',
+                body: '<p style="margin:0 0 8px 0;">Your Chrome bookmarks, shown <b>only on the New Tab page</b>.</p><ul><li>Press <kbd>Ctrl+Shift+B</kbd> to hide Chrome\'s built-in bar so they don\'t double up</li><li>Toggle ours anytime with <kbd>Alt+B</kbd></li></ul><div class="walkthroughChoiceBtns"><button type="button" class="walkthroughChoiceBtn" id="wtEnableBookmarksBarBtn">Use Bar</button><button type="button" class="walkthroughChoiceBtn" id="wtDisableBookmarksBarBtn">Keep Off</button></div>',
                 getTarget: () => {
-                    const allIcons = searchBarsElement.querySelectorAll('.engine-icon');
-                    return allIcons[1] || allIcons[0] || null;
+                    const bar = document.getElementById('chromeBookmarksBar');
+                    return (bar && !document.documentElement.classList.contains('no-chrome-bookmarks-bar')) ? bar : null;
                 },
-                padding: 8,
-                radius: '50%'
+                padding: 4,
+                radius: '0px',
+                onEnter: () => {
+                    setTimeout(() => {
+                        const enableBtn = document.getElementById('wtEnableBookmarksBarBtn');
+                        const disableBtn = document.getElementById('wtDisableBookmarksBarBtn');
+                        if (!enableBtn || !disableBtn) return;
+
+                        const syncChoiceState = () => {
+                            const raw = localStorage.getItem('showChromeBookmarksBar');
+                            const isOn = raw !== '"off"' && raw !== 'off';
+                            enableBtn.classList.toggle('active', isOn);
+                            disableBtn.classList.toggle('active', !isOn);
+                        };
+                        syncChoiceState();
+
+                        enableBtn.onclick = () => {
+                            localStorage.setItem('showChromeBookmarksBar', JSON.stringify('on'));
+                            window.dispatchEvent(new CustomEvent('chromeBookmarksBarSettingUpdated'));
+                            syncChoiceState();
+                            requestAnimationFrame(positionCurrentStep);
+                        };
+                        disableBtn.onclick = () => {
+                            localStorage.setItem('showChromeBookmarksBar', JSON.stringify('off'));
+                            window.dispatchEvent(new CustomEvent('chromeBookmarksBarSettingUpdated'));
+                            syncChoiceState();
+                            requestAnimationFrame(positionCurrentStep);
+                        };
+                    }, 0);
+                }
             },
             {
-                title: 'Left & Right Bookmarks',
-                body: 'Your bookmarks sit in columns on the left and right.<ul><li><b>Click & drag</b> any bookmark to reorder it or move it to the opposite column</li><li><b>Right-click</b> a bookmark to manage that column in Settings</li></ul>',
+                title: 'Drag & Organize',
+                body: '<ul><li><b>Drag icons</b> to reorder search bars or side bookmarks</li><li><b>Drag between panels</b> to move bookmarks between the top bar and side columns</li><li><b>Drop on the top-left bin</b> to delete</li></ul>',
                 getTarget: () => {
                     const leftItems = bookmarkAreaLeft.querySelectorAll('.bookmarkItemContainer');
                     if (leftItems.length > 0) return bookmarkAreaLeft;
                     const rightItems = bookmarkAreaRight.querySelectorAll('.bookmarkItemContainer');
                     if (rightItems.length > 0) return bookmarkAreaRight;
-                    return bookmarkAreaLeft;
+                    const allIcons = searchBarsElement.querySelectorAll('.engine-icon');
+                    return allIcons[1] || allIcons[0] || null;
                 },
-                padding: 6,
+                padding: 8,
                 radius: '18px',
-                onEnter: () => document.body.classList.add('walkthrough-show-bookmarks'),
-                onExit: () => document.body.classList.remove('walkthrough-show-bookmarks')
-            },
-            {
-                title: 'Drag to the Bin to Delete',
-                body: 'Want to remove a bookmark or search bar right from the home page? When you start dragging, this <b>Delete Bin</b> appears in the top-left corner—drop a bookmark onto the bin, or pull a search bar to the left to delete it.',
-                getTarget: () => deleteBinButton,
-                padding: 16,
-                radius: '50%',
                 onEnter: () => {
-                    document.body.classList.add('walkthrough-show-bin');
+                    document.body.classList.add('walkthrough-show-bookmarks', 'walkthrough-show-bin');
                     setDeleteBinHover(true);
                 },
                 onExit: () => {
-                    document.body.classList.remove('walkthrough-show-bin');
+                    document.body.classList.remove('walkthrough-show-bookmarks', 'walkthrough-show-bin');
                     setDeleteBinHover(false);
                 }
             },
             {
-                title: 'Customise Everything in Settings',
-                body: 'Click the <b>Settings</b> gear in the top-right to add custom search bars for any website, manage bookmarks, upload your own custom wallpaper or choose from presets, toggle the clock, and back up your config.',
+                title: 'Customize & Add Any Site',
+                body: '<p style="margin:0 0 12px 0;">Open Settings anytime to add search bars for any website, change wallpapers, or style your bookmarks bar.</p><button type="button" class="walkthroughSettingsCta" id="wtOpenSearchSettingsBtn">Add a Search Bar &rarr;</button>',
                 getTarget: () => document.getElementById('settingsPageButton'),
                 padding: 16,
-                radius: '50%'
+                radius: '50%',
+                onEnter: () => {
+                    setTimeout(() => {
+                        const ctaBtn = document.getElementById('wtOpenSearchSettingsBtn');
+                        if (!ctaBtn) return;
+                        ctaBtn.onclick = () => {
+                            closeWalkthrough();
+                            openSettingsPage('search');
+                        };
+                    }, 0);
+                }
             }
-        );
+        ];
 
         let currentStepIndex = 0;
 
@@ -1762,6 +1971,9 @@
             <div id="walkthroughBackdrop"></div>
             <div id="walkthroughSpotlight"></div>
             <div id="walkthroughCard" role="dialog" aria-modal="true">
+                <div id="walkthroughUpArrow" aria-hidden="true">
+                    <svg viewBox="0 0 24 24"><path d="M12 4l-7 7h4.5v9h5v-9H19l-7-7z"/></svg>
+                </div>
                 <div class="walkthroughHeader">
                     <span class="walkthroughStepBadge" id="walkthroughStepBadge"></span>
                     <button type="button" class="walkthroughSkipBtn" id="walkthroughSkipBtn">Skip tour</button>
@@ -1809,7 +2021,9 @@
             window.removeEventListener('resize', positionCurrentStep);
             window.removeEventListener('keydown', onKeyDown, true);
             localStorage.setItem('walkthroughCompleted', 'true');
+            localStorage.setItem('bookmarksBarWhatsNewSeen', 'true');
             localStorage.removeItem('startWalkthrough');
+            localStorage.removeItem('continueWalkthroughSettings');
             overlay.remove();
         }
 
@@ -1817,12 +2031,16 @@
             const step = steps[currentStepIndex];
             const target = step.getTarget ? step.getTarget() : null;
 
+            const pageZoom = getPageZoom();
             const cardRect = card.getBoundingClientRect();
-            const cardW = cardRect.width || 410;
-            const cardH = cardRect.height || 230;
-            const vw = window.innerWidth;
-            const vh = window.innerHeight;
+            const cardW = (cardRect.width / pageZoom) || 410;
+            const cardH = (cardRect.height / pageZoom) || 230;
+            const vw = window.innerWidth / pageZoom;
+            const vh = window.innerHeight / pageZoom;
             const margin = 20;
+
+            const isBookmarksBarTarget = Boolean(target && target.id === 'chromeBookmarksBar');
+            card.classList.toggle('has-up-arrow', isBookmarksBarTarget);
 
             if (!target) {
                 backdrop.style.opacity = '1';
@@ -1842,10 +2060,10 @@
 
             const rect = target.getBoundingClientRect();
             const pad = step.padding || 8;
-            const spotTop = rect.top - pad;
-            const spotLeft = rect.left - pad;
-            const spotW = rect.width + pad * 2;
-            const spotH = rect.height + pad * 2;
+            const spotTop = (rect.top / pageZoom) - pad;
+            const spotLeft = (rect.left / pageZoom) - pad;
+            const spotW = (rect.width / pageZoom) + pad * 2;
+            const spotH = (rect.height / pageZoom) + pad * 2;
 
             spotlight.style.top = spotTop + 'px';
             spotlight.style.left = spotLeft + 'px';
@@ -1866,6 +2084,9 @@
             } else if (target === deleteBinButton) {
                 targetLeft = Math.max(margin, spotLeft);
                 targetTop = spotTop + spotH + 20;
+            } else if (target.id === 'chromeBookmarksBar') {
+                targetLeft = (vw - cardW) / 2;
+                targetTop = spotTop + spotH + 40;
             } else if (target.id === 'settingsPageButton') {
                 targetLeft = Math.min(vw - cardW - margin, spotLeft + spotW - cardW);
                 targetTop = spotTop + spotH + 20;
@@ -1907,7 +2128,7 @@
             });
 
             prevBtn.style.visibility = currentStepIndex === 0 ? 'hidden' : 'visible';
-            nextBtn.textContent = currentStepIndex === steps.length - 1 ? 'Finish' : 'Next';
+            nextBtn.textContent = currentStepIndex === steps.length - 1 ? 'Done' : 'Next';
 
             requestAnimationFrame(positionCurrentStep);
         }
@@ -1950,8 +2171,222 @@
         goToStep(0);
     }
 
-    if (localStorage.getItem('walkthroughCompleted') !== 'true' || localStorage.getItem('startWalkthrough') !== null) {
+    /** Shows a one-time single-card prompt introducing the New Tab Bookmarks bar to existing users. */
+    function showBookmarksBarWhatsNew() {
+        const existingOverlay = document.getElementById('walkthroughOverlay');
+        if (existingOverlay) existingOverlay.remove();
+
+        const overlay = document.createElement('div');
+        overlay.id = 'walkthroughOverlay';
+        overlay.innerHTML = `
+            <div id="walkthroughBackdrop"></div>
+            <div id="walkthroughSpotlight"></div>
+            <div id="walkthroughCard" role="dialog" aria-modal="true">
+                <div id="walkthroughUpArrow" aria-hidden="true">
+                    <svg viewBox="0 0 24 24"><path d="M12 4l-7 7h4.5v9h5v-9H19l-7-7z"/></svg>
+                </div>
+                <div class="walkthroughHeader">
+                    <span class="walkthroughStepBadge">New Feature</span>
+                </div>
+                <h3 class="walkthroughTitle">New Tab Bookmarks bar</h3>
+                <div class="walkthroughBody">
+                    <ul>
+                        <li><b>New Tab only:</b> stays hidden on websites, unlike your browser bar</li>
+                        <li><b>Hide your old bar:</b> press <kbd>Ctrl+Shift+B</kbd> so they don't double up</li>
+                        <li>Toggle ours anytime with <kbd>Alt+B</kbd> or in Settings</li>
+                    </ul>
+                    <div class="walkthroughChoiceBtns">
+                        <button type="button" class="walkthroughChoiceBtn" id="wtWhatsNewEnableBtn">Use Centered Bar</button>
+                        <button type="button" class="walkthroughChoiceBtn" id="wtWhatsNewDisableBtn">Keep Off</button>
+                    </div>
+                </div>
+                <div class="walkthroughFooter" style="justify-content: flex-end;">
+                    <div class="walkthroughNavBtns">
+                        <button type="button" class="walkthroughBtn walkthroughBtnNext" id="wtWhatsNewDoneBtn">Done</button>
+                    </div>
+                </div>
+            </div>
+        `;
+        document.body.appendChild(overlay);
+
+        const backdrop = overlay.querySelector('#walkthroughBackdrop');
+        const spotlight = overlay.querySelector('#walkthroughSpotlight');
+        const card = overlay.querySelector('#walkthroughCard');
+        const enableBtn = overlay.querySelector('#wtWhatsNewEnableBtn');
+        const disableBtn = overlay.querySelector('#wtWhatsNewDisableBtn');
+        const doneBtn = overlay.querySelector('#wtWhatsNewDoneBtn');
+
+        function positionWhatsNew() {
+            const bar = document.getElementById('chromeBookmarksBar');
+            const target = (bar && !document.documentElement.classList.contains('no-chrome-bookmarks-bar')) ? bar : null;
+            const pageZoom = getPageZoom();
+            const cardRect = card.getBoundingClientRect();
+            const cardW = (cardRect.width / pageZoom) || 410;
+            const cardH = (cardRect.height / pageZoom) || 230;
+            const vw = window.innerWidth / pageZoom;
+            const vh = window.innerHeight / pageZoom;
+            const margin = 20;
+
+            card.classList.toggle('has-up-arrow', Boolean(target));
+
+            if (!target) {
+                backdrop.style.opacity = '1';
+                spotlight.style.opacity = '0';
+                spotlight.style.top = (vh / 2) + 'px';
+                spotlight.style.left = (vw / 2) + 'px';
+                spotlight.style.width = '0px';
+                spotlight.style.height = '0px';
+                card.style.left = Math.max(margin, (vw - cardW) / 2) + 'px';
+                card.style.top = Math.max(margin, (vh - cardH) / 2) + 'px';
+                return;
+            }
+
+            backdrop.style.opacity = '0';
+            spotlight.style.opacity = '1';
+            const rect = target.getBoundingClientRect();
+            const pad = 4;
+            const spotTop = (rect.top / pageZoom) - pad;
+            const spotLeft = (rect.left / pageZoom) - pad;
+            const spotW = (rect.width / pageZoom) + pad * 2;
+            const spotH = (rect.height / pageZoom) + pad * 2;
+
+            spotlight.style.top = spotTop + 'px';
+            spotlight.style.left = spotLeft + 'px';
+            spotlight.style.width = spotW + 'px';
+            spotlight.style.height = spotH + 'px';
+            spotlight.style.borderRadius = '0px';
+
+            card.style.left = Math.min(Math.max(margin, (vw - cardW) / 2), vw - cardW - margin) + 'px';
+            card.style.top = Math.min(Math.max(margin, spotTop + spotH + 40), vh - cardH - margin) + 'px';
+        }
+
+        function syncChoiceState() {
+            const raw = localStorage.getItem('showChromeBookmarksBar');
+            const isOn = raw !== '"off"' && raw !== 'off';
+            enableBtn.classList.toggle('active', isOn);
+            disableBtn.classList.toggle('active', !isOn);
+        }
+
+        function closeWhatsNew() {
+            window.removeEventListener('resize', positionWhatsNew);
+            window.removeEventListener('keydown', onKeyDown, true);
+            localStorage.setItem('bookmarksBarWhatsNewSeen', 'true');
+            overlay.remove();
+        }
+
+        function onKeyDown(e) {
+            if (e.key === 'Escape' || e.key === 'Enter') {
+                e.preventDefault();
+                closeWhatsNew();
+            }
+        }
+
+        enableBtn.addEventListener('click', () => {
+            localStorage.setItem('showChromeBookmarksBar', JSON.stringify('on'));
+            window.dispatchEvent(new CustomEvent('chromeBookmarksBarSettingUpdated'));
+            syncChoiceState();
+            requestAnimationFrame(positionWhatsNew);
+        });
+
+        disableBtn.addEventListener('click', () => {
+            localStorage.setItem('showChromeBookmarksBar', JSON.stringify('off'));
+            window.dispatchEvent(new CustomEvent('chromeBookmarksBarSettingUpdated'));
+            syncChoiceState();
+            requestAnimationFrame(positionWhatsNew);
+        });
+
+        doneBtn.addEventListener('click', closeWhatsNew);
+        window.addEventListener('resize', positionWhatsNew);
+        window.addEventListener('keydown', onKeyDown, true);
+
+        syncChoiceState();
+        requestAnimationFrame(positionWhatsNew);
+    }
+
+    // Hidden dev shortcuts: Alt+Shift+N opens "What's New", Alt+Shift+W opens the first-time walkthrough prompt
+    window.addEventListener('keydown', (e) => {
+        if (e.altKey && e.shiftKey && !e.ctrlKey && !e.metaKey && e.key.toLowerCase() === 'n') {
+            e.preventDefault();
+            const rawBar = localStorage.getItem('showChromeBookmarksBar');
+            if (rawBar === '"off"' || rawBar === 'off') {
+                localStorage.setItem('showChromeBookmarksBar', JSON.stringify('on'));
+                window.dispatchEvent(new CustomEvent('chromeBookmarksBarSettingUpdated'));
+            }
+            showBookmarksBarWhatsNew();
+        } else if (e.altKey && e.shiftKey && !e.ctrlKey && !e.metaKey && e.key.toLowerCase() === 'w') {
+            e.preventDefault();
+            showWalkthroughPrompt();
+        }
+    });
+
+    /** Asks first-time users whether they want to take the walkthrough instead of forcing it. */
+    function showWalkthroughPrompt() {
+        const existingOverlay = document.getElementById('walkthroughOverlay');
+        if (existingOverlay) existingOverlay.remove();
+
+        const overlay = document.createElement('div');
+        overlay.id = 'walkthroughOverlay';
+        overlay.innerHTML = `
+            <div id="walkthroughBackdrop" style="opacity:1;"></div>
+            <div id="walkthroughCard" role="dialog" aria-modal="true" style="left:50%;top:50%;transform:translate(-50%,-50%);">
+                <div class="walkthroughHeader">
+                    <span class="walkthroughStepBadge">Welcome</span>
+                </div>
+                <h3 class="walkthroughTitle">Welcome to 1 Click Search</h3>
+                <div class="walkthroughBody">
+                    <p style="margin:0;">Multiple search bars from any site, plus a New Tab-only bookmarks bar. Take a 15-second tour?</p>
+                </div>
+                <div class="walkthroughFooter" style="justify-content:flex-end;">
+                    <div class="walkthroughNavBtns">
+                        <button type="button" class="walkthroughBtn walkthroughBtnPrev" id="walkthroughDeclineBtn">Skip</button>
+                        <button type="button" class="walkthroughBtn walkthroughBtnNext" id="walkthroughAcceptBtn">Quick Tour</button>
+                    </div>
+                </div>
+            </div>
+        `;
+        document.body.appendChild(overlay);
+
+        const cleanupPrompt = () => {
+            window.removeEventListener('keydown', onPromptKeyDown, true);
+        };
+
+        const dismiss = () => {
+            cleanupPrompt();
+            localStorage.setItem('walkthroughCompleted', 'true');
+            localStorage.setItem('bookmarksBarWhatsNewSeen', 'true');
+            overlay.remove();
+        };
+
+        const accept = () => {
+            cleanupPrompt();
+            overlay.remove();
+            startMainWalkthrough();
+        };
+
+        function onPromptKeyDown(e) {
+            if (e.key === 'Escape') {
+                e.preventDefault();
+                dismiss();
+            } else if (e.key === 'Enter') {
+                e.preventDefault();
+                accept();
+            }
+        }
+
+        window.addEventListener('keydown', onPromptKeyDown, true);
+        overlay.querySelector('#walkthroughDeclineBtn').addEventListener('click', dismiss);
+        overlay.querySelector('#walkthroughAcceptBtn').addEventListener('click', accept);
+    }
+
+    if (localStorage.getItem('startWalkthrough') !== null) {
         localStorage.removeItem('startWalkthrough');
         setTimeout(startMainWalkthrough, 120);
+    } else if (localStorage.getItem('walkthroughCompleted') !== 'true') {
+        setTimeout(showWalkthroughPrompt, 120);
+    } else if (
+        localStorage.getItem('bookmarksBarWhatsNewSeen') !== 'true' &&
+        localStorage.getItem('showChromeBookmarksBar') === null
+    ) {
+        setTimeout(showBookmarksBarWhatsNew, 120);
     }
 })();

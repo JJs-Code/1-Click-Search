@@ -35,6 +35,7 @@ function selectActiveBackground(className) {
 
 function saveBackgroundSelection(background) {
     localStorage.setItem('selectedBackground', background);
+    if (typeof populateImportExportField === 'function') populateImportExportField();
 }
 
 /** Renders the thumbnail cards for all available wallpapers into #backgroundThumbnailContainer. */
