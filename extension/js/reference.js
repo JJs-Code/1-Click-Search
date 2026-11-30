@@ -2,7 +2,7 @@
 // Loaded in <head> on both main.html and settings.html before page-specific scripts.
 
 // Current extension version (displayed in settings.html#feedback / footer)
-const versionNo = '3.0.0';
+const versionNo = '3.0.1';
 
 // Apply header & clock visibility class on <html> immediately before <body> renders to prevent flash
 (function applyInitialHeaderVisibility() {
@@ -414,12 +414,12 @@ const glassBgSampleCache = new Map();
 
 /**
  * Samples the top half of the active background (solid color or wallpaper image) when
- * Theme is Automatic ('default') and Style is Glass ('liquid-glass') to pick
- * 'auto-light' (bright background) or 'auto-dark' (dark background).
+ * Theme is Automatic ('default') and Style is Tinted ('frosted') or Glass ('liquid-glass')
+ * to pick 'auto-light' (bright background) or 'auto-dark' (dark background).
  */
 function resolveAutomaticGlassTheme(sourceEl, barTheme, barMaterial, callback) {
     if (typeof callback !== 'function') return;
-    if (barTheme !== 'default' || barMaterial !== 'liquid-glass') {
+    if (barTheme !== 'default' || (barMaterial !== 'liquid-glass' && barMaterial !== 'frosted')) {
         callback(null);
         return;
     }

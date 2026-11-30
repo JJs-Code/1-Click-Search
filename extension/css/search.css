@@ -727,94 +727,106 @@ html.bookmarks-bar-material-liquid-glass.bookmarks-bar-theme-light .chromeBookma
     }
 }
 
-/* Automatic Glass Theme (dynamically switches between Light and Dark Glass based on wallpaper top half) */
+/* Automatic Tinted & Glass Theme (dynamically switches between Light and Dark based on wallpaper top half) */
+html.bookmarks-bar-theme-default.bookmarks-bar-material-frosted.bookmarks-bar-auto-light #chromeBookmarksBar,
+html.bookmarks-bar-theme-default.bookmarks-bar-material-frosted.bookmarks-bar-auto-light .chromeBookmarkDropdown {
+    background-color: rgba(255, 255, 255, 0.66);
+    color: #202124;
+    text-shadow: none;
+}
 html.bookmarks-bar-theme-default.bookmarks-bar-material-liquid-glass.bookmarks-bar-auto-light #chromeBookmarksBar,
 html.bookmarks-bar-theme-default.bookmarks-bar-material-liquid-glass.bookmarks-bar-auto-light .chromeBookmarkDropdown {
     background-color: rgba(255, 255, 255, 0.38);
     color: #202124;
     text-shadow: none;
 }
-html.bookmarks-bar-theme-default.bookmarks-bar-material-liquid-glass.bookmarks-bar-auto-light .chromeBookmarkItem:hover,
-html.bookmarks-bar-theme-default.bookmarks-bar-material-liquid-glass.bookmarks-bar-auto-light .chromeBookmarkDropdownItem:hover,
-html.bookmarks-bar-theme-default.bookmarks-bar-material-liquid-glass.bookmarks-bar-auto-light .chromeBookmarkDropdownItem.active {
+html.bookmarks-bar-theme-default.bookmarks-bar-auto-light .chromeBookmarkItem:hover,
+html.bookmarks-bar-theme-default.bookmarks-bar-auto-light .chromeBookmarkDropdownItem:hover,
+html.bookmarks-bar-theme-default.bookmarks-bar-auto-light .chromeBookmarkDropdownItem.active {
     background-color: rgba(0, 0, 0, 0.06);
 }
-html.bookmarks-bar-theme-default.bookmarks-bar-material-liquid-glass.bookmarks-bar-auto-light .chromeBookmarkItem.active {
+html.bookmarks-bar-theme-default.bookmarks-bar-auto-light .chromeBookmarkItem.active {
     background-color: rgba(0, 0, 0, 0.1);
 }
-html.bookmarks-bar-theme-default.bookmarks-bar-material-liquid-glass.bookmarks-bar-auto-light .chromeBookmarkFolderIcon {
+html.bookmarks-bar-theme-default.bookmarks-bar-auto-light .chromeBookmarkFolderIcon {
     fill: #5f6368;
 }
-html.bookmarks-bar-theme-default.bookmarks-bar-material-liquid-glass.bookmarks-bar-auto-light .chromeBookmarkIconInvertDark {
+html.bookmarks-bar-theme-default.bookmarks-bar-auto-light .chromeBookmarkIconInvertDark {
     filter: none;
 }
-html.bookmarks-bar-theme-default.bookmarks-bar-material-liquid-glass.bookmarks-bar-auto-light .chromeBookmarkIconInvertLight {
+html.bookmarks-bar-theme-default.bookmarks-bar-auto-light .chromeBookmarkIconInvertLight {
     filter: invert(1);
 }
-html.bookmarks-bar-theme-default.bookmarks-bar-material-liquid-glass.bookmarks-bar-auto-light .chromeBookmarkIconInvertHueDark {
+html.bookmarks-bar-theme-default.bookmarks-bar-auto-light .chromeBookmarkIconInvertHueDark {
     filter: none;
 }
-html.bookmarks-bar-theme-default.bookmarks-bar-material-liquid-glass.bookmarks-bar-auto-light .chromeBookmarkIconInvertHueLight {
+html.bookmarks-bar-theme-default.bookmarks-bar-auto-light .chromeBookmarkIconInvertHueLight {
     filter: invert(1) hue-rotate(180deg);
 }
-html.bookmarks-bar-theme-default.bookmarks-bar-material-liquid-glass.bookmarks-bar-auto-light .chromeBookmarkIconLiftDark {
+html.bookmarks-bar-theme-default.bookmarks-bar-auto-light .chromeBookmarkIconLiftDark {
     filter: none;
 }
-html.bookmarks-bar-border-solid.bookmarks-bar-theme-default.bookmarks-bar-material-liquid-glass.bookmarks-bar-auto-light #chromeBookmarksBar,
-html.bookmarks-bar-border-solid.bookmarks-bar-theme-default.bookmarks-bar-material-liquid-glass.bookmarks-bar-auto-light .chromeBookmarkDropdown {
+html.bookmarks-bar-border-solid.bookmarks-bar-theme-default.bookmarks-bar-auto-light #chromeBookmarksBar,
+html.bookmarks-bar-border-solid.bookmarks-bar-theme-default.bookmarks-bar-auto-light .chromeBookmarkDropdown {
     border-color: rgba(0, 0, 0, 0.16);
 }
-html.bookmarks-bar-border-liquid.bookmarks-bar-theme-default.bookmarks-bar-material-liquid-glass.bookmarks-bar-auto-light #chromeBookmarksBar,
-html.bookmarks-bar-border-liquid.bookmarks-bar-theme-default.bookmarks-bar-material-liquid-glass.bookmarks-bar-auto-light .chromeBookmarkDropdown {
+html.bookmarks-bar-border-liquid.bookmarks-bar-theme-default.bookmarks-bar-auto-light #chromeBookmarksBar,
+html.bookmarks-bar-border-liquid.bookmarks-bar-theme-default.bookmarks-bar-auto-light .chromeBookmarkDropdown {
     box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.75);
 }
-html.bookmarks-bar-border-liquid.bookmarks-bar-theme-default.bookmarks-bar-material-liquid-glass.bookmarks-bar-auto-light.bookmarks-bar-shape-notch #chromeBookmarksBar,
-html.bookmarks-bar-border-liquid.bookmarks-bar-theme-default.bookmarks-bar-material-liquid-glass.bookmarks-bar-auto-light.bookmarks-bar-shape-bar #chromeBookmarksBar {
+html.bookmarks-bar-border-liquid.bookmarks-bar-theme-default.bookmarks-bar-auto-light.bookmarks-bar-shape-notch #chromeBookmarksBar,
+html.bookmarks-bar-border-liquid.bookmarks-bar-theme-default.bookmarks-bar-auto-light.bookmarks-bar-shape-bar #chromeBookmarksBar {
     box-shadow: 0 6px 20px rgba(0, 0, 0, 0.12), inset 0 -1px 0 rgba(0, 0, 0, 0.14);
 }
 
+html.bookmarks-bar-theme-default.bookmarks-bar-material-frosted.bookmarks-bar-auto-dark #chromeBookmarksBar,
+html.bookmarks-bar-theme-default.bookmarks-bar-material-frosted.bookmarks-bar-auto-dark .chromeBookmarkDropdown {
+    background-color: rgba(20, 22, 27, 0.58);
+    color: #e8eaed;
+    text-shadow: none;
+}
 html.bookmarks-bar-theme-default.bookmarks-bar-material-liquid-glass.bookmarks-bar-auto-dark #chromeBookmarksBar,
 html.bookmarks-bar-theme-default.bookmarks-bar-material-liquid-glass.bookmarks-bar-auto-dark .chromeBookmarkDropdown {
     background-color: rgba(20, 22, 28, 0.22);
     color: #ffffff;
     text-shadow: 0 1px 3px rgba(0, 0, 0, 0.45);
 }
-html.bookmarks-bar-theme-default.bookmarks-bar-material-liquid-glass.bookmarks-bar-auto-dark .chromeBookmarkItem:hover,
-html.bookmarks-bar-theme-default.bookmarks-bar-material-liquid-glass.bookmarks-bar-auto-dark .chromeBookmarkDropdownItem:hover,
-html.bookmarks-bar-theme-default.bookmarks-bar-material-liquid-glass.bookmarks-bar-auto-dark .chromeBookmarkDropdownItem.active {
+html.bookmarks-bar-theme-default.bookmarks-bar-auto-dark .chromeBookmarkItem:hover,
+html.bookmarks-bar-theme-default.bookmarks-bar-auto-dark .chromeBookmarkDropdownItem:hover,
+html.bookmarks-bar-theme-default.bookmarks-bar-auto-dark .chromeBookmarkDropdownItem.active {
     background-color: rgba(255, 255, 255, 0.1);
 }
-html.bookmarks-bar-theme-default.bookmarks-bar-material-liquid-glass.bookmarks-bar-auto-dark .chromeBookmarkItem.active {
+html.bookmarks-bar-theme-default.bookmarks-bar-auto-dark .chromeBookmarkItem.active {
     background-color: rgba(255, 255, 255, 0.18);
 }
-html.bookmarks-bar-theme-default.bookmarks-bar-material-liquid-glass.bookmarks-bar-auto-dark .chromeBookmarkFolderIcon {
+html.bookmarks-bar-theme-default.bookmarks-bar-auto-dark .chromeBookmarkFolderIcon {
     fill: currentColor;
 }
-html.bookmarks-bar-theme-default.bookmarks-bar-material-liquid-glass.bookmarks-bar-auto-dark .chromeBookmarkIconInvertDark {
+html.bookmarks-bar-theme-default.bookmarks-bar-auto-dark .chromeBookmarkIconInvertDark {
     filter: invert(1);
 }
-html.bookmarks-bar-theme-default.bookmarks-bar-material-liquid-glass.bookmarks-bar-auto-dark .chromeBookmarkIconInvertLight {
+html.bookmarks-bar-theme-default.bookmarks-bar-auto-dark .chromeBookmarkIconInvertLight {
     filter: none;
 }
-html.bookmarks-bar-theme-default.bookmarks-bar-material-liquid-glass.bookmarks-bar-auto-dark .chromeBookmarkIconInvertHueDark {
+html.bookmarks-bar-theme-default.bookmarks-bar-auto-dark .chromeBookmarkIconInvertHueDark {
     filter: invert(1) hue-rotate(180deg);
 }
-html.bookmarks-bar-theme-default.bookmarks-bar-material-liquid-glass.bookmarks-bar-auto-dark .chromeBookmarkIconInvertHueLight {
+html.bookmarks-bar-theme-default.bookmarks-bar-auto-dark .chromeBookmarkIconInvertHueLight {
     filter: none;
 }
-html.bookmarks-bar-theme-default.bookmarks-bar-material-liquid-glass.bookmarks-bar-auto-dark .chromeBookmarkIconLiftDark {
+html.bookmarks-bar-theme-default.bookmarks-bar-auto-dark .chromeBookmarkIconLiftDark {
     filter: brightness(1.38) drop-shadow(0 0 1.5px rgba(255, 255, 255, 0.45));
 }
-html.bookmarks-bar-border-solid.bookmarks-bar-theme-default.bookmarks-bar-material-liquid-glass.bookmarks-bar-auto-dark #chromeBookmarksBar,
-html.bookmarks-bar-border-solid.bookmarks-bar-theme-default.bookmarks-bar-material-liquid-glass.bookmarks-bar-auto-dark .chromeBookmarkDropdown {
+html.bookmarks-bar-border-solid.bookmarks-bar-theme-default.bookmarks-bar-auto-dark #chromeBookmarksBar,
+html.bookmarks-bar-border-solid.bookmarks-bar-theme-default.bookmarks-bar-auto-dark .chromeBookmarkDropdown {
     border-color: rgba(255, 255, 255, 0.22);
 }
-html.bookmarks-bar-border-liquid.bookmarks-bar-theme-default.bookmarks-bar-material-liquid-glass.bookmarks-bar-auto-dark #chromeBookmarksBar,
-html.bookmarks-bar-border-liquid.bookmarks-bar-theme-default.bookmarks-bar-material-liquid-glass.bookmarks-bar-auto-dark .chromeBookmarkDropdown {
+html.bookmarks-bar-border-liquid.bookmarks-bar-theme-default.bookmarks-bar-auto-dark #chromeBookmarksBar,
+html.bookmarks-bar-border-liquid.bookmarks-bar-theme-default.bookmarks-bar-auto-dark .chromeBookmarkDropdown {
     box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.24);
 }
-html.bookmarks-bar-border-liquid.bookmarks-bar-theme-default.bookmarks-bar-material-liquid-glass.bookmarks-bar-auto-dark.bookmarks-bar-shape-notch #chromeBookmarksBar,
-html.bookmarks-bar-border-liquid.bookmarks-bar-theme-default.bookmarks-bar-material-liquid-glass.bookmarks-bar-auto-dark.bookmarks-bar-shape-bar #chromeBookmarksBar {
+html.bookmarks-bar-border-liquid.bookmarks-bar-theme-default.bookmarks-bar-auto-dark.bookmarks-bar-shape-notch #chromeBookmarksBar,
+html.bookmarks-bar-border-liquid.bookmarks-bar-theme-default.bookmarks-bar-auto-dark.bookmarks-bar-shape-bar #chromeBookmarksBar {
     box-shadow: 0 6px 20px rgba(0, 0, 0, 0.24), inset 0 -1px 0 rgba(255, 255, 255, 0.24);
 }
 
@@ -883,94 +895,106 @@ html.bookmarks-bar-material-liquid-glass.bookmarks-bar-theme-light .chromeBookma
     }
 }
 
-/* Automatic Glass Theme (dynamically switches between Light and Dark Glass based on wallpaper top half) */
+/* Automatic Tinted & Glass Theme (dynamically switches between Light and Dark based on wallpaper top half) */
+html.bookmarks-bar-theme-default.bookmarks-bar-material-frosted.bookmarks-bar-auto-light #chromeBookmarksBar,
+html.bookmarks-bar-theme-default.bookmarks-bar-material-frosted.bookmarks-bar-auto-light .chromeBookmarkDropdown {
+    background-color: rgba(255, 255, 255, 0.66);
+    color: #202124;
+    text-shadow: none;
+}
 html.bookmarks-bar-theme-default.bookmarks-bar-material-liquid-glass.bookmarks-bar-auto-light #chromeBookmarksBar,
 html.bookmarks-bar-theme-default.bookmarks-bar-material-liquid-glass.bookmarks-bar-auto-light .chromeBookmarkDropdown {
     background-color: rgba(255, 255, 255, 0.38);
     color: #202124;
     text-shadow: none;
 }
-html.bookmarks-bar-theme-default.bookmarks-bar-material-liquid-glass.bookmarks-bar-auto-light .chromeBookmarkItem:hover,
-html.bookmarks-bar-theme-default.bookmarks-bar-material-liquid-glass.bookmarks-bar-auto-light .chromeBookmarkDropdownItem:hover,
-html.bookmarks-bar-theme-default.bookmarks-bar-material-liquid-glass.bookmarks-bar-auto-light .chromeBookmarkDropdownItem.active {
+html.bookmarks-bar-theme-default.bookmarks-bar-auto-light .chromeBookmarkItem:hover,
+html.bookmarks-bar-theme-default.bookmarks-bar-auto-light .chromeBookmarkDropdownItem:hover,
+html.bookmarks-bar-theme-default.bookmarks-bar-auto-light .chromeBookmarkDropdownItem.active {
     background-color: rgba(0, 0, 0, 0.06);
 }
-html.bookmarks-bar-theme-default.bookmarks-bar-material-liquid-glass.bookmarks-bar-auto-light .chromeBookmarkItem.active {
+html.bookmarks-bar-theme-default.bookmarks-bar-auto-light .chromeBookmarkItem.active {
     background-color: rgba(0, 0, 0, 0.1);
 }
-html.bookmarks-bar-theme-default.bookmarks-bar-material-liquid-glass.bookmarks-bar-auto-light .chromeBookmarkFolderIcon {
+html.bookmarks-bar-theme-default.bookmarks-bar-auto-light .chromeBookmarkFolderIcon {
     fill: #5f6368;
 }
-html.bookmarks-bar-theme-default.bookmarks-bar-material-liquid-glass.bookmarks-bar-auto-light .chromeBookmarkIconInvertDark {
+html.bookmarks-bar-theme-default.bookmarks-bar-auto-light .chromeBookmarkIconInvertDark {
     filter: none;
 }
-html.bookmarks-bar-theme-default.bookmarks-bar-material-liquid-glass.bookmarks-bar-auto-light .chromeBookmarkIconInvertLight {
+html.bookmarks-bar-theme-default.bookmarks-bar-auto-light .chromeBookmarkIconInvertLight {
     filter: invert(1);
 }
-html.bookmarks-bar-theme-default.bookmarks-bar-material-liquid-glass.bookmarks-bar-auto-light .chromeBookmarkIconInvertHueDark {
+html.bookmarks-bar-theme-default.bookmarks-bar-auto-light .chromeBookmarkIconInvertHueDark {
     filter: none;
 }
-html.bookmarks-bar-theme-default.bookmarks-bar-material-liquid-glass.bookmarks-bar-auto-light .chromeBookmarkIconInvertHueLight {
+html.bookmarks-bar-theme-default.bookmarks-bar-auto-light .chromeBookmarkIconInvertHueLight {
     filter: invert(1) hue-rotate(180deg);
 }
-html.bookmarks-bar-theme-default.bookmarks-bar-material-liquid-glass.bookmarks-bar-auto-light .chromeBookmarkIconLiftDark {
+html.bookmarks-bar-theme-default.bookmarks-bar-auto-light .chromeBookmarkIconLiftDark {
     filter: none;
 }
-html.bookmarks-bar-border-solid.bookmarks-bar-theme-default.bookmarks-bar-material-liquid-glass.bookmarks-bar-auto-light #chromeBookmarksBar,
-html.bookmarks-bar-border-solid.bookmarks-bar-theme-default.bookmarks-bar-material-liquid-glass.bookmarks-bar-auto-light .chromeBookmarkDropdown {
+html.bookmarks-bar-border-solid.bookmarks-bar-theme-default.bookmarks-bar-auto-light #chromeBookmarksBar,
+html.bookmarks-bar-border-solid.bookmarks-bar-theme-default.bookmarks-bar-auto-light .chromeBookmarkDropdown {
     border-color: rgba(0, 0, 0, 0.16);
 }
-html.bookmarks-bar-border-liquid.bookmarks-bar-theme-default.bookmarks-bar-material-liquid-glass.bookmarks-bar-auto-light #chromeBookmarksBar,
-html.bookmarks-bar-border-liquid.bookmarks-bar-theme-default.bookmarks-bar-material-liquid-glass.bookmarks-bar-auto-light .chromeBookmarkDropdown {
+html.bookmarks-bar-border-liquid.bookmarks-bar-theme-default.bookmarks-bar-auto-light #chromeBookmarksBar,
+html.bookmarks-bar-border-liquid.bookmarks-bar-theme-default.bookmarks-bar-auto-light .chromeBookmarkDropdown {
     box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.75);
 }
-html.bookmarks-bar-border-liquid.bookmarks-bar-theme-default.bookmarks-bar-material-liquid-glass.bookmarks-bar-auto-light.bookmarks-bar-shape-notch #chromeBookmarksBar,
-html.bookmarks-bar-border-liquid.bookmarks-bar-theme-default.bookmarks-bar-material-liquid-glass.bookmarks-bar-auto-light.bookmarks-bar-shape-bar #chromeBookmarksBar {
+html.bookmarks-bar-border-liquid.bookmarks-bar-theme-default.bookmarks-bar-auto-light.bookmarks-bar-shape-notch #chromeBookmarksBar,
+html.bookmarks-bar-border-liquid.bookmarks-bar-theme-default.bookmarks-bar-auto-light.bookmarks-bar-shape-bar #chromeBookmarksBar {
     box-shadow: 0 6px 20px rgba(0, 0, 0, 0.12), inset 0 -1px 0 rgba(0, 0, 0, 0.14);
 }
 
+html.bookmarks-bar-theme-default.bookmarks-bar-material-frosted.bookmarks-bar-auto-dark #chromeBookmarksBar,
+html.bookmarks-bar-theme-default.bookmarks-bar-material-frosted.bookmarks-bar-auto-dark .chromeBookmarkDropdown {
+    background-color: rgba(20, 22, 27, 0.58);
+    color: #e8eaed;
+    text-shadow: none;
+}
 html.bookmarks-bar-theme-default.bookmarks-bar-material-liquid-glass.bookmarks-bar-auto-dark #chromeBookmarksBar,
 html.bookmarks-bar-theme-default.bookmarks-bar-material-liquid-glass.bookmarks-bar-auto-dark .chromeBookmarkDropdown {
     background-color: rgba(20, 22, 28, 0.22);
     color: #ffffff;
     text-shadow: 0 1px 3px rgba(0, 0, 0, 0.45);
 }
-html.bookmarks-bar-theme-default.bookmarks-bar-material-liquid-glass.bookmarks-bar-auto-dark .chromeBookmarkItem:hover,
-html.bookmarks-bar-theme-default.bookmarks-bar-material-liquid-glass.bookmarks-bar-auto-dark .chromeBookmarkDropdownItem:hover,
-html.bookmarks-bar-theme-default.bookmarks-bar-material-liquid-glass.bookmarks-bar-auto-dark .chromeBookmarkDropdownItem.active {
+html.bookmarks-bar-theme-default.bookmarks-bar-auto-dark .chromeBookmarkItem:hover,
+html.bookmarks-bar-theme-default.bookmarks-bar-auto-dark .chromeBookmarkDropdownItem:hover,
+html.bookmarks-bar-theme-default.bookmarks-bar-auto-dark .chromeBookmarkDropdownItem.active {
     background-color: rgba(255, 255, 255, 0.1);
 }
-html.bookmarks-bar-theme-default.bookmarks-bar-material-liquid-glass.bookmarks-bar-auto-dark .chromeBookmarkItem.active {
+html.bookmarks-bar-theme-default.bookmarks-bar-auto-dark .chromeBookmarkItem.active {
     background-color: rgba(255, 255, 255, 0.18);
 }
-html.bookmarks-bar-theme-default.bookmarks-bar-material-liquid-glass.bookmarks-bar-auto-dark .chromeBookmarkFolderIcon {
+html.bookmarks-bar-theme-default.bookmarks-bar-auto-dark .chromeBookmarkFolderIcon {
     fill: currentColor;
 }
-html.bookmarks-bar-theme-default.bookmarks-bar-material-liquid-glass.bookmarks-bar-auto-dark .chromeBookmarkIconInvertDark {
+html.bookmarks-bar-theme-default.bookmarks-bar-auto-dark .chromeBookmarkIconInvertDark {
     filter: invert(1);
 }
-html.bookmarks-bar-theme-default.bookmarks-bar-material-liquid-glass.bookmarks-bar-auto-dark .chromeBookmarkIconInvertLight {
+html.bookmarks-bar-theme-default.bookmarks-bar-auto-dark .chromeBookmarkIconInvertLight {
     filter: none;
 }
-html.bookmarks-bar-theme-default.bookmarks-bar-material-liquid-glass.bookmarks-bar-auto-dark .chromeBookmarkIconInvertHueDark {
+html.bookmarks-bar-theme-default.bookmarks-bar-auto-dark .chromeBookmarkIconInvertHueDark {
     filter: invert(1) hue-rotate(180deg);
 }
-html.bookmarks-bar-theme-default.bookmarks-bar-material-liquid-glass.bookmarks-bar-auto-dark .chromeBookmarkIconInvertHueLight {
+html.bookmarks-bar-theme-default.bookmarks-bar-auto-dark .chromeBookmarkIconInvertHueLight {
     filter: none;
 }
-html.bookmarks-bar-theme-default.bookmarks-bar-material-liquid-glass.bookmarks-bar-auto-dark .chromeBookmarkIconLiftDark {
+html.bookmarks-bar-theme-default.bookmarks-bar-auto-dark .chromeBookmarkIconLiftDark {
     filter: brightness(1.38) drop-shadow(0 0 1.5px rgba(255, 255, 255, 0.45));
 }
-html.bookmarks-bar-border-solid.bookmarks-bar-theme-default.bookmarks-bar-material-liquid-glass.bookmarks-bar-auto-dark #chromeBookmarksBar,
-html.bookmarks-bar-border-solid.bookmarks-bar-theme-default.bookmarks-bar-material-liquid-glass.bookmarks-bar-auto-dark .chromeBookmarkDropdown {
+html.bookmarks-bar-border-solid.bookmarks-bar-theme-default.bookmarks-bar-auto-dark #chromeBookmarksBar,
+html.bookmarks-bar-border-solid.bookmarks-bar-theme-default.bookmarks-bar-auto-dark .chromeBookmarkDropdown {
     border-color: rgba(255, 255, 255, 0.22);
 }
-html.bookmarks-bar-border-liquid.bookmarks-bar-theme-default.bookmarks-bar-material-liquid-glass.bookmarks-bar-auto-dark #chromeBookmarksBar,
-html.bookmarks-bar-border-liquid.bookmarks-bar-theme-default.bookmarks-bar-material-liquid-glass.bookmarks-bar-auto-dark .chromeBookmarkDropdown {
+html.bookmarks-bar-border-liquid.bookmarks-bar-theme-default.bookmarks-bar-auto-dark #chromeBookmarksBar,
+html.bookmarks-bar-border-liquid.bookmarks-bar-theme-default.bookmarks-bar-auto-dark .chromeBookmarkDropdown {
     box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.24);
 }
-html.bookmarks-bar-border-liquid.bookmarks-bar-theme-default.bookmarks-bar-material-liquid-glass.bookmarks-bar-auto-dark.bookmarks-bar-shape-notch #chromeBookmarksBar,
-html.bookmarks-bar-border-liquid.bookmarks-bar-theme-default.bookmarks-bar-material-liquid-glass.bookmarks-bar-auto-dark.bookmarks-bar-shape-bar #chromeBookmarksBar {
+html.bookmarks-bar-border-liquid.bookmarks-bar-theme-default.bookmarks-bar-auto-dark.bookmarks-bar-shape-notch #chromeBookmarksBar,
+html.bookmarks-bar-border-liquid.bookmarks-bar-theme-default.bookmarks-bar-auto-dark.bookmarks-bar-shape-bar #chromeBookmarksBar {
     box-shadow: 0 6px 20px rgba(0, 0, 0, 0.24), inset 0 -1px 0 rgba(255, 255, 255, 0.24);
 }
 
@@ -1089,31 +1113,31 @@ html.bookmarks-bar-theme-light .chromeBookmarkFolderBtn.active {
     }
 }
 
-html.bookmarks-bar-theme-default.bookmarks-bar-material-liquid-glass.bookmarks-bar-auto-light .chromeBookmarkFolderBtn {
+html.bookmarks-bar-theme-default.bookmarks-bar-auto-light .chromeBookmarkFolderBtn {
     --folder-active-shadow: inset 0 2px 3px rgba(0, 0, 0, 0.22);
     background-color: rgba(0, 0, 0, 0.13);
 }
 
-html.bookmarks-bar-theme-default.bookmarks-bar-material-liquid-glass.bookmarks-bar-auto-light .chromeBookmarkFolderBtn:hover {
+html.bookmarks-bar-theme-default.bookmarks-bar-auto-light .chromeBookmarkFolderBtn:hover {
     background-color: rgba(0, 0, 0, 0.19);
 }
 
-html.bookmarks-bar-theme-default.bookmarks-bar-material-liquid-glass.bookmarks-bar-auto-light .chromeBookmarkFolderBtn:active,
-html.bookmarks-bar-theme-default.bookmarks-bar-material-liquid-glass.bookmarks-bar-auto-light .chromeBookmarkFolderBtn.active {
+html.bookmarks-bar-theme-default.bookmarks-bar-auto-light .chromeBookmarkFolderBtn:active,
+html.bookmarks-bar-theme-default.bookmarks-bar-auto-light .chromeBookmarkFolderBtn.active {
     background-color: rgba(0, 0, 0, 0.25);
 }
 
-html.bookmarks-bar-theme-default.bookmarks-bar-material-liquid-glass.bookmarks-bar-auto-dark .chromeBookmarkFolderBtn {
+html.bookmarks-bar-theme-default.bookmarks-bar-auto-dark .chromeBookmarkFolderBtn {
     --folder-active-shadow: inset 0 2px 3px rgba(0, 0, 0, 0.45);
     background-color: rgba(255, 255, 255, 0.18);
 }
 
-html.bookmarks-bar-theme-default.bookmarks-bar-material-liquid-glass.bookmarks-bar-auto-dark .chromeBookmarkFolderBtn:hover {
+html.bookmarks-bar-theme-default.bookmarks-bar-auto-dark .chromeBookmarkFolderBtn:hover {
     background-color: rgba(255, 255, 255, 0.26);
 }
 
-html.bookmarks-bar-theme-default.bookmarks-bar-material-liquid-glass.bookmarks-bar-auto-dark .chromeBookmarkFolderBtn:active,
-html.bookmarks-bar-theme-default.bookmarks-bar-material-liquid-glass.bookmarks-bar-auto-dark .chromeBookmarkFolderBtn.active {
+html.bookmarks-bar-theme-default.bookmarks-bar-auto-dark .chromeBookmarkFolderBtn:active,
+html.bookmarks-bar-theme-default.bookmarks-bar-auto-dark .chromeBookmarkFolderBtn.active {
     background-color: rgba(255, 255, 255, 0.34);
 }
 
@@ -1132,11 +1156,11 @@ html.bookmarks-bar-border-solid.bookmarks-bar-theme-light .chromeBookmarkFolderB
         --folder-active-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.16), inset 0 2px 3px rgba(0, 0, 0, 0.22);
     }
 }
-html.bookmarks-bar-border-solid.bookmarks-bar-theme-default.bookmarks-bar-material-liquid-glass.bookmarks-bar-auto-light .chromeBookmarkFolderBtn {
+html.bookmarks-bar-border-solid.bookmarks-bar-theme-default.bookmarks-bar-auto-light .chromeBookmarkFolderBtn {
     --folder-box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.16);
     --folder-active-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.16), inset 0 2px 3px rgba(0, 0, 0, 0.22);
 }
-html.bookmarks-bar-border-solid.bookmarks-bar-theme-default.bookmarks-bar-material-liquid-glass.bookmarks-bar-auto-dark .chromeBookmarkFolderBtn {
+html.bookmarks-bar-border-solid.bookmarks-bar-theme-default.bookmarks-bar-auto-dark .chromeBookmarkFolderBtn {
     --folder-box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.22);
     --folder-active-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.22), inset 0 2px 3px rgba(0, 0, 0, 0.45);
 }
@@ -1155,11 +1179,11 @@ html.bookmarks-bar-border-liquid.bookmarks-bar-theme-light .chromeBookmarkFolder
         --folder-active-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.08), inset 0 2px 3px rgba(0, 0, 0, 0.22);
     }
 }
-html.bookmarks-bar-border-liquid.bookmarks-bar-theme-default.bookmarks-bar-material-liquid-glass.bookmarks-bar-auto-light .chromeBookmarkFolderBtn {
+html.bookmarks-bar-border-liquid.bookmarks-bar-theme-default.bookmarks-bar-auto-light .chromeBookmarkFolderBtn {
     --folder-box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.75);
     --folder-active-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.08), inset 0 2px 3px rgba(0, 0, 0, 0.22);
 }
-html.bookmarks-bar-border-liquid.bookmarks-bar-theme-default.bookmarks-bar-material-liquid-glass.bookmarks-bar-auto-dark .chromeBookmarkFolderBtn {
+html.bookmarks-bar-border-liquid.bookmarks-bar-theme-default.bookmarks-bar-auto-dark .chromeBookmarkFolderBtn {
     --folder-box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.28);
     --folder-active-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12), inset 0 2px 3px rgba(0, 0, 0, 0.45);
 }

@@ -225,29 +225,29 @@
     }
 }
 
-#bookmarksBarPreviewStage.bookmarks-bar-theme-default.bookmarks-bar-material-liquid-glass.bookmarks-bar-auto-light #bookmarksBarPreviewBar .chromeBookmarkFolderBtn {
+#bookmarksBarPreviewStage.bookmarks-bar-theme-default.bookmarks-bar-auto-light #bookmarksBarPreviewBar .chromeBookmarkFolderBtn {
     --folder-active-shadow: inset 0 2px 3px rgba(0, 0, 0, 0.22);
     background-color: rgba(0, 0, 0, 0.13);
 }
 
-#bookmarksBarPreviewStage.bookmarks-bar-theme-default.bookmarks-bar-material-liquid-glass.bookmarks-bar-auto-light #bookmarksBarPreviewBar .chromeBookmarkFolderBtn:hover {
+#bookmarksBarPreviewStage.bookmarks-bar-theme-default.bookmarks-bar-auto-light #bookmarksBarPreviewBar .chromeBookmarkFolderBtn:hover {
     background-color: rgba(0, 0, 0, 0.19);
 }
 
-#bookmarksBarPreviewStage.bookmarks-bar-theme-default.bookmarks-bar-material-liquid-glass.bookmarks-bar-auto-light #bookmarksBarPreviewBar .chromeBookmarkFolderBtn:active {
+#bookmarksBarPreviewStage.bookmarks-bar-theme-default.bookmarks-bar-auto-light #bookmarksBarPreviewBar .chromeBookmarkFolderBtn:active {
     background-color: rgba(0, 0, 0, 0.25);
 }
 
-#bookmarksBarPreviewStage.bookmarks-bar-theme-default.bookmarks-bar-material-liquid-glass.bookmarks-bar-auto-dark #bookmarksBarPreviewBar .chromeBookmarkFolderBtn {
+#bookmarksBarPreviewStage.bookmarks-bar-theme-default.bookmarks-bar-auto-dark #bookmarksBarPreviewBar .chromeBookmarkFolderBtn {
     --folder-active-shadow: inset 0 2px 3px rgba(0, 0, 0, 0.45);
     background-color: rgba(255, 255, 255, 0.18);
 }
 
-#bookmarksBarPreviewStage.bookmarks-bar-theme-default.bookmarks-bar-material-liquid-glass.bookmarks-bar-auto-dark #bookmarksBarPreviewBar .chromeBookmarkFolderBtn:hover {
+#bookmarksBarPreviewStage.bookmarks-bar-theme-default.bookmarks-bar-auto-dark #bookmarksBarPreviewBar .chromeBookmarkFolderBtn:hover {
     background-color: rgba(255, 255, 255, 0.26);
 }
 
-#bookmarksBarPreviewStage.bookmarks-bar-theme-default.bookmarks-bar-material-liquid-glass.bookmarks-bar-auto-dark #bookmarksBarPreviewBar .chromeBookmarkFolderBtn:active {
+#bookmarksBarPreviewStage.bookmarks-bar-theme-default.bookmarks-bar-auto-dark #bookmarksBarPreviewBar .chromeBookmarkFolderBtn:active {
     background-color: rgba(255, 255, 255, 0.34);
 }
 
@@ -266,11 +266,11 @@
         --folder-active-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.16), inset 0 2px 3px rgba(0, 0, 0, 0.22);
     }
 }
-#bookmarksBarPreviewStage.bookmarks-bar-border-solid.bookmarks-bar-theme-default.bookmarks-bar-material-liquid-glass.bookmarks-bar-auto-light #bookmarksBarPreviewBar .chromeBookmarkFolderBtn {
+#bookmarksBarPreviewStage.bookmarks-bar-border-solid.bookmarks-bar-theme-default.bookmarks-bar-auto-light #bookmarksBarPreviewBar .chromeBookmarkFolderBtn {
     --folder-box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.16);
     --folder-active-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.16), inset 0 2px 3px rgba(0, 0, 0, 0.22);
 }
-#bookmarksBarPreviewStage.bookmarks-bar-border-solid.bookmarks-bar-theme-default.bookmarks-bar-material-liquid-glass.bookmarks-bar-auto-dark #bookmarksBarPreviewBar .chromeBookmarkFolderBtn {
+#bookmarksBarPreviewStage.bookmarks-bar-border-solid.bookmarks-bar-theme-default.bookmarks-bar-auto-dark #bookmarksBarPreviewBar .chromeBookmarkFolderBtn {
     --folder-box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.22);
     --folder-active-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.22), inset 0 2px 3px rgba(0, 0, 0, 0.45);
 }
@@ -289,11 +289,11 @@
         --folder-active-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.08), inset 0 2px 3px rgba(0, 0, 0, 0.22);
     }
 }
-#bookmarksBarPreviewStage.bookmarks-bar-border-liquid.bookmarks-bar-theme-default.bookmarks-bar-material-liquid-glass.bookmarks-bar-auto-light #bookmarksBarPreviewBar .chromeBookmarkFolderBtn {
+#bookmarksBarPreviewStage.bookmarks-bar-border-liquid.bookmarks-bar-theme-default.bookmarks-bar-auto-light #bookmarksBarPreviewBar .chromeBookmarkFolderBtn {
     --folder-box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.75);
     --folder-active-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.08), inset 0 2px 3px rgba(0, 0, 0, 0.22);
 }
-#bookmarksBarPreviewStage.bookmarks-bar-border-liquid.bookmarks-bar-theme-default.bookmarks-bar-material-liquid-glass.bookmarks-bar-auto-dark #bookmarksBarPreviewBar .chromeBookmarkFolderBtn {
+#bookmarksBarPreviewStage.bookmarks-bar-border-liquid.bookmarks-bar-theme-default.bookmarks-bar-auto-dark #bookmarksBarPreviewBar .chromeBookmarkFolderBtn {
     --folder-box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.28);
     --folder-active-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12), inset 0 2px 3px rgba(0, 0, 0, 0.45);
 }
@@ -497,78 +497,88 @@
     }
 }
 
-/* Automatic Glass Theme (dynamically switches between Light and Dark Glass based on wallpaper top half) */
+/* Automatic Tinted & Glass Theme (dynamically switches between Light and Dark based on wallpaper top half) */
+#bookmarksBarPreviewStage.bookmarks-bar-theme-default.bookmarks-bar-material-frosted.bookmarks-bar-auto-light #bookmarksBarPreviewBar {
+    background-color: rgba(255, 255, 255, 0.66);
+    color: #202124;
+    text-shadow: none;
+}
 #bookmarksBarPreviewStage.bookmarks-bar-theme-default.bookmarks-bar-material-liquid-glass.bookmarks-bar-auto-light #bookmarksBarPreviewBar {
     background-color: rgba(255, 255, 255, 0.38);
     color: #202124;
     text-shadow: none;
 }
-#bookmarksBarPreviewStage.bookmarks-bar-theme-default.bookmarks-bar-material-liquid-glass.bookmarks-bar-auto-light #bookmarksBarPreviewBar .chromeBookmarkItem:hover {
+#bookmarksBarPreviewStage.bookmarks-bar-theme-default.bookmarks-bar-auto-light #bookmarksBarPreviewBar .chromeBookmarkItem:hover {
     background-color: rgba(0, 0, 0, 0.06);
 }
-#bookmarksBarPreviewStage.bookmarks-bar-theme-default.bookmarks-bar-material-liquid-glass.bookmarks-bar-auto-light #bookmarksBarPreviewBar .chromeBookmarkFolderIcon {
+#bookmarksBarPreviewStage.bookmarks-bar-theme-default.bookmarks-bar-auto-light #bookmarksBarPreviewBar .chromeBookmarkFolderIcon {
     fill: #5f6368;
 }
-#bookmarksBarPreviewStage.bookmarks-bar-theme-default.bookmarks-bar-material-liquid-glass.bookmarks-bar-auto-light #bookmarksBarPreviewBar .chromeBookmarkIconInvertDark {
+#bookmarksBarPreviewStage.bookmarks-bar-theme-default.bookmarks-bar-auto-light #bookmarksBarPreviewBar .chromeBookmarkIconInvertDark {
     filter: none;
 }
-#bookmarksBarPreviewStage.bookmarks-bar-theme-default.bookmarks-bar-material-liquid-glass.bookmarks-bar-auto-light #bookmarksBarPreviewBar .chromeBookmarkIconInvertLight {
+#bookmarksBarPreviewStage.bookmarks-bar-theme-default.bookmarks-bar-auto-light #bookmarksBarPreviewBar .chromeBookmarkIconInvertLight {
     filter: invert(1);
 }
-#bookmarksBarPreviewStage.bookmarks-bar-theme-default.bookmarks-bar-material-liquid-glass.bookmarks-bar-auto-light #bookmarksBarPreviewBar .chromeBookmarkIconInvertHueDark {
+#bookmarksBarPreviewStage.bookmarks-bar-theme-default.bookmarks-bar-auto-light #bookmarksBarPreviewBar .chromeBookmarkIconInvertHueDark {
     filter: none;
 }
-#bookmarksBarPreviewStage.bookmarks-bar-theme-default.bookmarks-bar-material-liquid-glass.bookmarks-bar-auto-light #bookmarksBarPreviewBar .chromeBookmarkIconInvertHueLight {
+#bookmarksBarPreviewStage.bookmarks-bar-theme-default.bookmarks-bar-auto-light #bookmarksBarPreviewBar .chromeBookmarkIconInvertHueLight {
     filter: invert(1) hue-rotate(180deg);
 }
-#bookmarksBarPreviewStage.bookmarks-bar-theme-default.bookmarks-bar-material-liquid-glass.bookmarks-bar-auto-light #bookmarksBarPreviewBar .chromeBookmarkIconLiftDark {
+#bookmarksBarPreviewStage.bookmarks-bar-theme-default.bookmarks-bar-auto-light #bookmarksBarPreviewBar .chromeBookmarkIconLiftDark {
     filter: none;
 }
-#bookmarksBarPreviewStage.bookmarks-bar-border-solid.bookmarks-bar-theme-default.bookmarks-bar-material-liquid-glass.bookmarks-bar-auto-light #bookmarksBarPreviewBar {
+#bookmarksBarPreviewStage.bookmarks-bar-border-solid.bookmarks-bar-theme-default.bookmarks-bar-auto-light #bookmarksBarPreviewBar {
     border-color: rgba(0, 0, 0, 0.16);
 }
-#bookmarksBarPreviewStage.bookmarks-bar-border-liquid.bookmarks-bar-theme-default.bookmarks-bar-material-liquid-glass.bookmarks-bar-auto-light #bookmarksBarPreviewBar {
+#bookmarksBarPreviewStage.bookmarks-bar-border-liquid.bookmarks-bar-theme-default.bookmarks-bar-auto-light #bookmarksBarPreviewBar {
     box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.75);
 }
-#bookmarksBarPreviewStage.bookmarks-bar-border-liquid.bookmarks-bar-theme-default.bookmarks-bar-material-liquid-glass.bookmarks-bar-auto-light.bookmarks-bar-shape-notch #bookmarksBarPreviewBar,
-#bookmarksBarPreviewStage.bookmarks-bar-border-liquid.bookmarks-bar-theme-default.bookmarks-bar-material-liquid-glass.bookmarks-bar-auto-light.bookmarks-bar-shape-bar #bookmarksBarPreviewBar {
+#bookmarksBarPreviewStage.bookmarks-bar-border-liquid.bookmarks-bar-theme-default.bookmarks-bar-auto-light.bookmarks-bar-shape-notch #bookmarksBarPreviewBar,
+#bookmarksBarPreviewStage.bookmarks-bar-border-liquid.bookmarks-bar-theme-default.bookmarks-bar-auto-light.bookmarks-bar-shape-bar #bookmarksBarPreviewBar {
     box-shadow: 0 6px 20px rgba(0, 0, 0, 0.12), inset 0 -1px 0 rgba(0, 0, 0, 0.14);
 }
 
+#bookmarksBarPreviewStage.bookmarks-bar-theme-default.bookmarks-bar-material-frosted.bookmarks-bar-auto-dark #bookmarksBarPreviewBar {
+    background-color: rgba(20, 22, 27, 0.58);
+    color: #e8eaed;
+    text-shadow: none;
+}
 #bookmarksBarPreviewStage.bookmarks-bar-theme-default.bookmarks-bar-material-liquid-glass.bookmarks-bar-auto-dark #bookmarksBarPreviewBar {
     background-color: rgba(20, 22, 28, 0.22);
     color: #ffffff;
     text-shadow: 0 1px 3px rgba(0, 0, 0, 0.45);
 }
-#bookmarksBarPreviewStage.bookmarks-bar-theme-default.bookmarks-bar-material-liquid-glass.bookmarks-bar-auto-dark #bookmarksBarPreviewBar .chromeBookmarkItem:hover {
+#bookmarksBarPreviewStage.bookmarks-bar-theme-default.bookmarks-bar-auto-dark #bookmarksBarPreviewBar .chromeBookmarkItem:hover {
     background-color: rgba(255, 255, 255, 0.1);
 }
-#bookmarksBarPreviewStage.bookmarks-bar-theme-default.bookmarks-bar-material-liquid-glass.bookmarks-bar-auto-dark #bookmarksBarPreviewBar .chromeBookmarkFolderIcon {
+#bookmarksBarPreviewStage.bookmarks-bar-theme-default.bookmarks-bar-auto-dark #bookmarksBarPreviewBar .chromeBookmarkFolderIcon {
     fill: currentColor;
 }
-#bookmarksBarPreviewStage.bookmarks-bar-theme-default.bookmarks-bar-material-liquid-glass.bookmarks-bar-auto-dark #bookmarksBarPreviewBar .chromeBookmarkIconInvertDark {
+#bookmarksBarPreviewStage.bookmarks-bar-theme-default.bookmarks-bar-auto-dark #bookmarksBarPreviewBar .chromeBookmarkIconInvertDark {
     filter: invert(1);
 }
-#bookmarksBarPreviewStage.bookmarks-bar-theme-default.bookmarks-bar-material-liquid-glass.bookmarks-bar-auto-dark #bookmarksBarPreviewBar .chromeBookmarkIconInvertLight {
+#bookmarksBarPreviewStage.bookmarks-bar-theme-default.bookmarks-bar-auto-dark #bookmarksBarPreviewBar .chromeBookmarkIconInvertLight {
     filter: none;
 }
-#bookmarksBarPreviewStage.bookmarks-bar-theme-default.bookmarks-bar-material-liquid-glass.bookmarks-bar-auto-dark #bookmarksBarPreviewBar .chromeBookmarkIconInvertHueDark {
+#bookmarksBarPreviewStage.bookmarks-bar-theme-default.bookmarks-bar-auto-dark #bookmarksBarPreviewBar .chromeBookmarkIconInvertHueDark {
     filter: invert(1) hue-rotate(180deg);
 }
-#bookmarksBarPreviewStage.bookmarks-bar-theme-default.bookmarks-bar-material-liquid-glass.bookmarks-bar-auto-dark #bookmarksBarPreviewBar .chromeBookmarkIconInvertHueLight {
+#bookmarksBarPreviewStage.bookmarks-bar-theme-default.bookmarks-bar-auto-dark #bookmarksBarPreviewBar .chromeBookmarkIconInvertHueLight {
     filter: none;
 }
-#bookmarksBarPreviewStage.bookmarks-bar-theme-default.bookmarks-bar-material-liquid-glass.bookmarks-bar-auto-dark #bookmarksBarPreviewBar .chromeBookmarkIconLiftDark {
+#bookmarksBarPreviewStage.bookmarks-bar-theme-default.bookmarks-bar-auto-dark #bookmarksBarPreviewBar .chromeBookmarkIconLiftDark {
     filter: brightness(1.38) drop-shadow(0 0 1.5px rgba(255, 255, 255, 0.45));
 }
-#bookmarksBarPreviewStage.bookmarks-bar-border-solid.bookmarks-bar-theme-default.bookmarks-bar-material-liquid-glass.bookmarks-bar-auto-dark #bookmarksBarPreviewBar {
+#bookmarksBarPreviewStage.bookmarks-bar-border-solid.bookmarks-bar-theme-default.bookmarks-bar-auto-dark #bookmarksBarPreviewBar {
     border-color: rgba(255, 255, 255, 0.22);
 }
-#bookmarksBarPreviewStage.bookmarks-bar-border-liquid.bookmarks-bar-theme-default.bookmarks-bar-material-liquid-glass.bookmarks-bar-auto-dark #bookmarksBarPreviewBar {
+#bookmarksBarPreviewStage.bookmarks-bar-border-liquid.bookmarks-bar-theme-default.bookmarks-bar-auto-dark #bookmarksBarPreviewBar {
     box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.24);
 }
-#bookmarksBarPreviewStage.bookmarks-bar-border-liquid.bookmarks-bar-theme-default.bookmarks-bar-material-liquid-glass.bookmarks-bar-auto-dark.bookmarks-bar-shape-notch #bookmarksBarPreviewBar,
-#bookmarksBarPreviewStage.bookmarks-bar-border-liquid.bookmarks-bar-theme-default.bookmarks-bar-material-liquid-glass.bookmarks-bar-auto-dark.bookmarks-bar-shape-bar #bookmarksBarPreviewBar {
+#bookmarksBarPreviewStage.bookmarks-bar-border-liquid.bookmarks-bar-theme-default.bookmarks-bar-auto-dark.bookmarks-bar-shape-notch #bookmarksBarPreviewBar,
+#bookmarksBarPreviewStage.bookmarks-bar-border-liquid.bookmarks-bar-theme-default.bookmarks-bar-auto-dark.bookmarks-bar-shape-bar #bookmarksBarPreviewBar {
     box-shadow: 0 6px 20px rgba(0, 0, 0, 0.24), inset 0 -1px 0 rgba(255, 255, 255, 0.24);
 }
 
@@ -629,78 +639,88 @@
     }
 }
 
-/* Automatic Glass Theme (dynamically switches between Light and Dark Glass based on wallpaper top half) */
+/* Automatic Tinted & Glass Theme (dynamically switches between Light and Dark based on wallpaper top half) */
+#bookmarksBarPreviewStage.bookmarks-bar-theme-default.bookmarks-bar-material-frosted.bookmarks-bar-auto-light #bookmarksBarPreviewBar {
+    background-color: rgba(255, 255, 255, 0.66);
+    color: #202124;
+    text-shadow: none;
+}
 #bookmarksBarPreviewStage.bookmarks-bar-theme-default.bookmarks-bar-material-liquid-glass.bookmarks-bar-auto-light #bookmarksBarPreviewBar {
     background-color: rgba(255, 255, 255, 0.38);
     color: #202124;
     text-shadow: none;
 }
-#bookmarksBarPreviewStage.bookmarks-bar-theme-default.bookmarks-bar-material-liquid-glass.bookmarks-bar-auto-light #bookmarksBarPreviewBar .chromeBookmarkItem:hover {
+#bookmarksBarPreviewStage.bookmarks-bar-theme-default.bookmarks-bar-auto-light #bookmarksBarPreviewBar .chromeBookmarkItem:hover {
     background-color: rgba(0, 0, 0, 0.06);
 }
-#bookmarksBarPreviewStage.bookmarks-bar-theme-default.bookmarks-bar-material-liquid-glass.bookmarks-bar-auto-light #bookmarksBarPreviewBar .chromeBookmarkFolderIcon {
+#bookmarksBarPreviewStage.bookmarks-bar-theme-default.bookmarks-bar-auto-light #bookmarksBarPreviewBar .chromeBookmarkFolderIcon {
     fill: #5f6368;
 }
-#bookmarksBarPreviewStage.bookmarks-bar-theme-default.bookmarks-bar-material-liquid-glass.bookmarks-bar-auto-light #bookmarksBarPreviewBar .chromeBookmarkIconInvertDark {
+#bookmarksBarPreviewStage.bookmarks-bar-theme-default.bookmarks-bar-auto-light #bookmarksBarPreviewBar .chromeBookmarkIconInvertDark {
     filter: none;
 }
-#bookmarksBarPreviewStage.bookmarks-bar-theme-default.bookmarks-bar-material-liquid-glass.bookmarks-bar-auto-light #bookmarksBarPreviewBar .chromeBookmarkIconInvertLight {
+#bookmarksBarPreviewStage.bookmarks-bar-theme-default.bookmarks-bar-auto-light #bookmarksBarPreviewBar .chromeBookmarkIconInvertLight {
     filter: invert(1);
 }
-#bookmarksBarPreviewStage.bookmarks-bar-theme-default.bookmarks-bar-material-liquid-glass.bookmarks-bar-auto-light #bookmarksBarPreviewBar .chromeBookmarkIconInvertHueDark {
+#bookmarksBarPreviewStage.bookmarks-bar-theme-default.bookmarks-bar-auto-light #bookmarksBarPreviewBar .chromeBookmarkIconInvertHueDark {
     filter: none;
 }
-#bookmarksBarPreviewStage.bookmarks-bar-theme-default.bookmarks-bar-material-liquid-glass.bookmarks-bar-auto-light #bookmarksBarPreviewBar .chromeBookmarkIconInvertHueLight {
+#bookmarksBarPreviewStage.bookmarks-bar-theme-default.bookmarks-bar-auto-light #bookmarksBarPreviewBar .chromeBookmarkIconInvertHueLight {
     filter: invert(1) hue-rotate(180deg);
 }
-#bookmarksBarPreviewStage.bookmarks-bar-theme-default.bookmarks-bar-material-liquid-glass.bookmarks-bar-auto-light #bookmarksBarPreviewBar .chromeBookmarkIconLiftDark {
+#bookmarksBarPreviewStage.bookmarks-bar-theme-default.bookmarks-bar-auto-light #bookmarksBarPreviewBar .chromeBookmarkIconLiftDark {
     filter: none;
 }
-#bookmarksBarPreviewStage.bookmarks-bar-border-solid.bookmarks-bar-theme-default.bookmarks-bar-material-liquid-glass.bookmarks-bar-auto-light #bookmarksBarPreviewBar {
+#bookmarksBarPreviewStage.bookmarks-bar-border-solid.bookmarks-bar-theme-default.bookmarks-bar-auto-light #bookmarksBarPreviewBar {
     border-color: rgba(0, 0, 0, 0.16);
 }
-#bookmarksBarPreviewStage.bookmarks-bar-border-liquid.bookmarks-bar-theme-default.bookmarks-bar-material-liquid-glass.bookmarks-bar-auto-light #bookmarksBarPreviewBar {
+#bookmarksBarPreviewStage.bookmarks-bar-border-liquid.bookmarks-bar-theme-default.bookmarks-bar-auto-light #bookmarksBarPreviewBar {
     box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.75);
 }
-#bookmarksBarPreviewStage.bookmarks-bar-border-liquid.bookmarks-bar-theme-default.bookmarks-bar-material-liquid-glass.bookmarks-bar-auto-light.bookmarks-bar-shape-notch #bookmarksBarPreviewBar,
-#bookmarksBarPreviewStage.bookmarks-bar-border-liquid.bookmarks-bar-theme-default.bookmarks-bar-material-liquid-glass.bookmarks-bar-auto-light.bookmarks-bar-shape-bar #bookmarksBarPreviewBar {
+#bookmarksBarPreviewStage.bookmarks-bar-border-liquid.bookmarks-bar-theme-default.bookmarks-bar-auto-light.bookmarks-bar-shape-notch #bookmarksBarPreviewBar,
+#bookmarksBarPreviewStage.bookmarks-bar-border-liquid.bookmarks-bar-theme-default.bookmarks-bar-auto-light.bookmarks-bar-shape-bar #bookmarksBarPreviewBar {
     box-shadow: 0 6px 20px rgba(0, 0, 0, 0.12), inset 0 -1px 0 rgba(0, 0, 0, 0.14);
 }
 
+#bookmarksBarPreviewStage.bookmarks-bar-theme-default.bookmarks-bar-material-frosted.bookmarks-bar-auto-dark #bookmarksBarPreviewBar {
+    background-color: rgba(20, 22, 27, 0.58);
+    color: #e8eaed;
+    text-shadow: none;
+}
 #bookmarksBarPreviewStage.bookmarks-bar-theme-default.bookmarks-bar-material-liquid-glass.bookmarks-bar-auto-dark #bookmarksBarPreviewBar {
     background-color: rgba(20, 22, 28, 0.22);
     color: #ffffff;
     text-shadow: 0 1px 3px rgba(0, 0, 0, 0.45);
 }
-#bookmarksBarPreviewStage.bookmarks-bar-theme-default.bookmarks-bar-material-liquid-glass.bookmarks-bar-auto-dark #bookmarksBarPreviewBar .chromeBookmarkItem:hover {
+#bookmarksBarPreviewStage.bookmarks-bar-theme-default.bookmarks-bar-auto-dark #bookmarksBarPreviewBar .chromeBookmarkItem:hover {
     background-color: rgba(255, 255, 255, 0.1);
 }
-#bookmarksBarPreviewStage.bookmarks-bar-theme-default.bookmarks-bar-material-liquid-glass.bookmarks-bar-auto-dark #bookmarksBarPreviewBar .chromeBookmarkFolderIcon {
+#bookmarksBarPreviewStage.bookmarks-bar-theme-default.bookmarks-bar-auto-dark #bookmarksBarPreviewBar .chromeBookmarkFolderIcon {
     fill: currentColor;
 }
-#bookmarksBarPreviewStage.bookmarks-bar-theme-default.bookmarks-bar-material-liquid-glass.bookmarks-bar-auto-dark #bookmarksBarPreviewBar .chromeBookmarkIconInvertDark {
+#bookmarksBarPreviewStage.bookmarks-bar-theme-default.bookmarks-bar-auto-dark #bookmarksBarPreviewBar .chromeBookmarkIconInvertDark {
     filter: invert(1);
 }
-#bookmarksBarPreviewStage.bookmarks-bar-theme-default.bookmarks-bar-material-liquid-glass.bookmarks-bar-auto-dark #bookmarksBarPreviewBar .chromeBookmarkIconInvertLight {
+#bookmarksBarPreviewStage.bookmarks-bar-theme-default.bookmarks-bar-auto-dark #bookmarksBarPreviewBar .chromeBookmarkIconInvertLight {
     filter: none;
 }
-#bookmarksBarPreviewStage.bookmarks-bar-theme-default.bookmarks-bar-material-liquid-glass.bookmarks-bar-auto-dark #bookmarksBarPreviewBar .chromeBookmarkIconInvertHueDark {
+#bookmarksBarPreviewStage.bookmarks-bar-theme-default.bookmarks-bar-auto-dark #bookmarksBarPreviewBar .chromeBookmarkIconInvertHueDark {
     filter: invert(1) hue-rotate(180deg);
 }
-#bookmarksBarPreviewStage.bookmarks-bar-theme-default.bookmarks-bar-material-liquid-glass.bookmarks-bar-auto-dark #bookmarksBarPreviewBar .chromeBookmarkIconInvertHueLight {
+#bookmarksBarPreviewStage.bookmarks-bar-theme-default.bookmarks-bar-auto-dark #bookmarksBarPreviewBar .chromeBookmarkIconInvertHueLight {
     filter: none;
 }
-#bookmarksBarPreviewStage.bookmarks-bar-theme-default.bookmarks-bar-material-liquid-glass.bookmarks-bar-auto-dark #bookmarksBarPreviewBar .chromeBookmarkIconLiftDark {
+#bookmarksBarPreviewStage.bookmarks-bar-theme-default.bookmarks-bar-auto-dark #bookmarksBarPreviewBar .chromeBookmarkIconLiftDark {
     filter: brightness(1.38) drop-shadow(0 0 1.5px rgba(255, 255, 255, 0.45));
 }
-#bookmarksBarPreviewStage.bookmarks-bar-border-solid.bookmarks-bar-theme-default.bookmarks-bar-material-liquid-glass.bookmarks-bar-auto-dark #bookmarksBarPreviewBar {
+#bookmarksBarPreviewStage.bookmarks-bar-border-solid.bookmarks-bar-theme-default.bookmarks-bar-auto-dark #bookmarksBarPreviewBar {
     border-color: rgba(255, 255, 255, 0.22);
 }
-#bookmarksBarPreviewStage.bookmarks-bar-border-liquid.bookmarks-bar-theme-default.bookmarks-bar-material-liquid-glass.bookmarks-bar-auto-dark #bookmarksBarPreviewBar {
+#bookmarksBarPreviewStage.bookmarks-bar-border-liquid.bookmarks-bar-theme-default.bookmarks-bar-auto-dark #bookmarksBarPreviewBar {
     box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.24);
 }
-#bookmarksBarPreviewStage.bookmarks-bar-border-liquid.bookmarks-bar-theme-default.bookmarks-bar-material-liquid-glass.bookmarks-bar-auto-dark.bookmarks-bar-shape-notch #bookmarksBarPreviewBar,
-#bookmarksBarPreviewStage.bookmarks-bar-border-liquid.bookmarks-bar-theme-default.bookmarks-bar-material-liquid-glass.bookmarks-bar-auto-dark.bookmarks-bar-shape-bar #bookmarksBarPreviewBar {
+#bookmarksBarPreviewStage.bookmarks-bar-border-liquid.bookmarks-bar-theme-default.bookmarks-bar-auto-dark.bookmarks-bar-shape-notch #bookmarksBarPreviewBar,
+#bookmarksBarPreviewStage.bookmarks-bar-border-liquid.bookmarks-bar-theme-default.bookmarks-bar-auto-dark.bookmarks-bar-shape-bar #bookmarksBarPreviewBar {
     box-shadow: 0 6px 20px rgba(0, 0, 0, 0.24), inset 0 -1px 0 rgba(255, 255, 255, 0.24);
 }
 
