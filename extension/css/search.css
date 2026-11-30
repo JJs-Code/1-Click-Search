@@ -1039,12 +1039,14 @@ html:not(.no-chrome-bookmarks-bar) #searchBarContainer {
 }
 
 .chromeBookmarkFolderBtn {
+    --folder-box-shadow: none;
+    --folder-active-shadow: inset 0 2px 3px rgba(0, 0, 0, 0.45);
     height: 24px;
     padding: 0 9px;
     border-radius: 7px;
     border: none;
     background-color: rgba(255, 255, 255, 0.18);
-    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+    box-shadow: var(--folder-box-shadow);
     transition: background-color 0.12s ease, box-shadow 0.08s ease, transform 0.08s ease;
 }
 
@@ -1055,13 +1057,13 @@ html:not(.no-chrome-bookmarks-bar) #searchBarContainer {
 .chromeBookmarkFolderBtn:active,
 .chromeBookmarkFolderBtn.active {
     background-color: rgba(255, 255, 255, 0.34);
-    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12), inset 0 2px 3px rgba(0, 0, 0, 0.45);
+    box-shadow: var(--folder-active-shadow);
     transform: translateY(0.5px);
 }
 
 html.bookmarks-bar-theme-light .chromeBookmarkFolderBtn {
+    --folder-active-shadow: inset 0 2px 3px rgba(0, 0, 0, 0.22);
     background-color: rgba(0, 0, 0, 0.13);
-    box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.75);
 }
 
 html.bookmarks-bar-theme-light .chromeBookmarkFolderBtn:hover {
@@ -1071,13 +1073,12 @@ html.bookmarks-bar-theme-light .chromeBookmarkFolderBtn:hover {
 html.bookmarks-bar-theme-light .chromeBookmarkFolderBtn:active,
 html.bookmarks-bar-theme-light .chromeBookmarkFolderBtn.active {
     background-color: rgba(0, 0, 0, 0.25);
-    box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.08), inset 0 2px 3px rgba(0, 0, 0, 0.22);
 }
 
 @media (prefers-color-scheme: light) {
     html.bookmarks-bar-theme-default .chromeBookmarkFolderBtn {
+        --folder-active-shadow: inset 0 2px 3px rgba(0, 0, 0, 0.22);
         background-color: rgba(0, 0, 0, 0.13);
-        box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.75);
     }
     html.bookmarks-bar-theme-default .chromeBookmarkFolderBtn:hover {
         background-color: rgba(0, 0, 0, 0.19);
@@ -1085,13 +1086,12 @@ html.bookmarks-bar-theme-light .chromeBookmarkFolderBtn.active {
     html.bookmarks-bar-theme-default .chromeBookmarkFolderBtn:active,
     html.bookmarks-bar-theme-default .chromeBookmarkFolderBtn.active {
         background-color: rgba(0, 0, 0, 0.25);
-        box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.08), inset 0 2px 3px rgba(0, 0, 0, 0.22);
     }
 }
 
 html.bookmarks-bar-theme-default.bookmarks-bar-material-liquid-glass.bookmarks-bar-auto-light .chromeBookmarkFolderBtn {
+    --folder-active-shadow: inset 0 2px 3px rgba(0, 0, 0, 0.22);
     background-color: rgba(0, 0, 0, 0.13);
-    box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.75);
 }
 
 html.bookmarks-bar-theme-default.bookmarks-bar-material-liquid-glass.bookmarks-bar-auto-light .chromeBookmarkFolderBtn:hover {
@@ -1101,12 +1101,11 @@ html.bookmarks-bar-theme-default.bookmarks-bar-material-liquid-glass.bookmarks-b
 html.bookmarks-bar-theme-default.bookmarks-bar-material-liquid-glass.bookmarks-bar-auto-light .chromeBookmarkFolderBtn:active,
 html.bookmarks-bar-theme-default.bookmarks-bar-material-liquid-glass.bookmarks-bar-auto-light .chromeBookmarkFolderBtn.active {
     background-color: rgba(0, 0, 0, 0.25);
-    box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.08), inset 0 2px 3px rgba(0, 0, 0, 0.22);
 }
 
 html.bookmarks-bar-theme-default.bookmarks-bar-material-liquid-glass.bookmarks-bar-auto-dark .chromeBookmarkFolderBtn {
+    --folder-active-shadow: inset 0 2px 3px rgba(0, 0, 0, 0.45);
     background-color: rgba(255, 255, 255, 0.18);
-    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.28);
 }
 
 html.bookmarks-bar-theme-default.bookmarks-bar-material-liquid-glass.bookmarks-bar-auto-dark .chromeBookmarkFolderBtn:hover {
@@ -1116,7 +1115,53 @@ html.bookmarks-bar-theme-default.bookmarks-bar-material-liquid-glass.bookmarks-b
 html.bookmarks-bar-theme-default.bookmarks-bar-material-liquid-glass.bookmarks-bar-auto-dark .chromeBookmarkFolderBtn:active,
 html.bookmarks-bar-theme-default.bookmarks-bar-material-liquid-glass.bookmarks-bar-auto-dark .chromeBookmarkFolderBtn.active {
     background-color: rgba(255, 255, 255, 0.34);
-    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12), inset 0 2px 3px rgba(0, 0, 0, 0.45);
+}
+
+/* Folder Border Type Variants (None / Solid / Liquid) */
+html.bookmarks-bar-border-solid .chromeBookmarkFolderBtn {
+    --folder-box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.22);
+    --folder-active-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.22), inset 0 2px 3px rgba(0, 0, 0, 0.45);
+}
+html.bookmarks-bar-border-solid.bookmarks-bar-theme-light .chromeBookmarkFolderBtn {
+    --folder-box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.16);
+    --folder-active-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.16), inset 0 2px 3px rgba(0, 0, 0, 0.22);
+}
+@media (prefers-color-scheme: light) {
+    html.bookmarks-bar-border-solid.bookmarks-bar-theme-default .chromeBookmarkFolderBtn {
+        --folder-box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.16);
+        --folder-active-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.16), inset 0 2px 3px rgba(0, 0, 0, 0.22);
+    }
+}
+html.bookmarks-bar-border-solid.bookmarks-bar-theme-default.bookmarks-bar-material-liquid-glass.bookmarks-bar-auto-light .chromeBookmarkFolderBtn {
+    --folder-box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.16);
+    --folder-active-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.16), inset 0 2px 3px rgba(0, 0, 0, 0.22);
+}
+html.bookmarks-bar-border-solid.bookmarks-bar-theme-default.bookmarks-bar-material-liquid-glass.bookmarks-bar-auto-dark .chromeBookmarkFolderBtn {
+    --folder-box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.22);
+    --folder-active-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.22), inset 0 2px 3px rgba(0, 0, 0, 0.45);
+}
+
+html.bookmarks-bar-border-liquid .chromeBookmarkFolderBtn {
+    --folder-box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+    --folder-active-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12), inset 0 2px 3px rgba(0, 0, 0, 0.45);
+}
+html.bookmarks-bar-border-liquid.bookmarks-bar-theme-light .chromeBookmarkFolderBtn {
+    --folder-box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.75);
+    --folder-active-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.08), inset 0 2px 3px rgba(0, 0, 0, 0.22);
+}
+@media (prefers-color-scheme: light) {
+    html.bookmarks-bar-border-liquid.bookmarks-bar-theme-default .chromeBookmarkFolderBtn {
+        --folder-box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.75);
+        --folder-active-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.08), inset 0 2px 3px rgba(0, 0, 0, 0.22);
+    }
+}
+html.bookmarks-bar-border-liquid.bookmarks-bar-theme-default.bookmarks-bar-material-liquid-glass.bookmarks-bar-auto-light .chromeBookmarkFolderBtn {
+    --folder-box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.75);
+    --folder-active-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.08), inset 0 2px 3px rgba(0, 0, 0, 0.22);
+}
+html.bookmarks-bar-border-liquid.bookmarks-bar-theme-default.bookmarks-bar-material-liquid-glass.bookmarks-bar-auto-dark .chromeBookmarkFolderBtn {
+    --folder-box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+    --folder-active-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12), inset 0 2px 3px rgba(0, 0, 0, 0.45);
 }
 
 .chromeBookmarkItem.chromeBookmarkOverflowed {
