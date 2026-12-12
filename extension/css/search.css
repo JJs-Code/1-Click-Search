@@ -1353,6 +1353,13 @@ body.is-bookmark-dragging * {
     -webkit-user-select: none !important;
 }
 
+body.is-dragging.is-drag-copying,
+body.is-dragging.is-drag-copying *,
+body.is-bookmark-dragging.is-drag-copying,
+body.is-bookmark-dragging.is-drag-copying * {
+    cursor: copy !important;
+}
+
 body.is-bookmark-dragging .chromeBookmarkItem:hover,
 body.is-bookmark-dragging .chromeBookmarkDropdownItem:hover {
     background-color: transparent;
@@ -1384,6 +1391,10 @@ body.is-bookmark-dragging .chromeBookmarkDropdownItem:hover {
     z-index: 750;
 }
 
+.chromeBookmarkContextSubmenu {
+    z-index: 751;
+}
+
 .chromeBookmarkContextIcon {
     width: 16px;
     height: 16px;
@@ -1407,15 +1418,44 @@ body.is-bookmark-dragging .chromeBookmarkDropdownItem:hover {
     color: #ff6b6b !important;
 }
 
+html.bookmarks-bar-theme-light .chromeBookmarkContextSeparator,
+html.bookmarks-bar-theme-default.bookmarks-bar-auto-light .chromeBookmarkContextSeparator {
+    background-color: rgba(0, 0, 0, 0.1);
+}
+
+html.bookmarks-bar-theme-light .chromeBookmarkContextDanger,
+html.bookmarks-bar-theme-default.bookmarks-bar-auto-light .chromeBookmarkContextDanger {
+    color: #d93025 !important;
+}
+
+html.bookmarks-bar-theme-light .chromeBookmarkContextDanger:hover,
+html.bookmarks-bar-theme-default.bookmarks-bar-auto-light .chromeBookmarkContextDanger:hover {
+    background-color: rgba(217, 48, 37, 0.12) !important;
+    color: #c5221f !important;
+}
+
 @media (prefers-color-scheme: light) {
-    .chromeBookmarkContextSeparator {
+    html.bookmarks-bar-theme-default .chromeBookmarkContextSeparator {
         background-color: rgba(0, 0, 0, 0.1);
     }
-    .chromeBookmarkContextDanger {
+    html.bookmarks-bar-theme-default .chromeBookmarkContextDanger {
         color: #d93025 !important;
     }
-    .chromeBookmarkContextDanger:hover {
+    html.bookmarks-bar-theme-default .chromeBookmarkContextDanger:hover {
         background-color: rgba(217, 48, 37, 0.12) !important;
         color: #c5221f !important;
     }
+}
+
+html.bookmarks-bar-theme-default.bookmarks-bar-auto-dark .chromeBookmarkContextSeparator {
+    background-color: rgba(255, 255, 255, 0.12);
+}
+
+html.bookmarks-bar-theme-default.bookmarks-bar-auto-dark .chromeBookmarkContextDanger {
+    color: #ff6b6b !important;
+}
+
+html.bookmarks-bar-theme-default.bookmarks-bar-auto-dark .chromeBookmarkContextDanger:hover {
+    background-color: rgba(255, 77, 77, 0.18) !important;
+    color: #ff6b6b !important;
 }

@@ -1334,6 +1334,105 @@
             let grabOffsetY = 0;
             let grabOffsetX = 0;
             let externalBarDrop = null;
+            let copyOriginEl = null;
+            let originalParent = null;
+            let originalNextSibling = null;
+
+            function clearCardDragStyles(targetCard) {
+                targetCard.style.position = '';
+                targetCard.style.top = '';
+                targetCard.style.left = '';
+                targetCard.style.width = '';
+                targetCard.style.height = '';
+                targetCard.style.margin = '';
+                targetCard.style.zIndex = '';
+                targetCard.style.transition = '';
+                targetCard.style.pointerEvents = '';
+                targetCard.style.visibility = '';
+                targetCard.classList.remove('is-dragged-item');
+            }
+
+            function flipSideSiblings(mutateFn) {
+                const siblings = [
+                    ...bookmarkAreaLeft.querySelectorAll('.bookmarkItemContainer:not(.is-dragged-item):not(.drag-placeholder)'),
+                    ...bookmarkAreaRight.querySelectorAll('.bookmarkItemContainer:not(.is-dragged-item):not(.drag-placeholder)')
+                ];
+                const firstTops = new Map();
+                siblings.forEach(el => firstTops.set(el, el.getBoundingClientRect().top));
+
+                mutateFn();
+                updateAllContainerHeights();
+
+                siblings.forEach(el => {
+                    if (!el.parentNode) return;
+                    const firstTop = firstTops.get(el);
+                    if (firstTop === undefined) return;
+                    const lastTop = el.getBoundingClientRect().top;
+                    const deltaY = (firstTop - lastTop) / pageZoom;
+                    if (Math.abs(deltaY) > 0.5) {
+                        el.style.transition = 'none';
+                        el.style.transform = `translateY(${deltaY}px)`;
+                        el.offsetHeight;
+                        el.style.transition = 'transform 0.22s cubic-bezier(0.2, 0, 0, 1)';
+                        el.style.transform = '';
+                        const onEnd = () => {
+                            el.style.transition = '';
+                            el.removeEventListener('transitionend', onEnd);
+                        };
+                        el.addEventListener('transitionend', onEnd);
+                    }
+                });
+            }
+
+            function setCopyOriginVisible(show, animate = true) {
+                if (show && originalParent && document.body.contains(originalParent)) {
+                    if (!copyOriginEl) {
+                        const insertFn = () => {
+                            copyOriginEl = card.cloneNode(true);
+                            clearCardDragStyles(copyOriginEl);
+                            if (placeholder && placeholder.parentNode === originalParent) {
+                                originalParent.insertBefore(copyOriginEl, placeholder);
+                            } else if (originalNextSibling && originalNextSibling.parentNode === originalParent) {
+                                originalParent.insertBefore(copyOriginEl, originalNextSibling);
+                            } else {
+                                originalParent.appendChild(copyOriginEl);
+                            }
+                        };
+                        if (animate) flipSideSiblings(insertFn);
+                        else { insertFn(); updateAllContainerHeights(); }
+                    }
+                } else if (copyOriginEl) {
+                    const removeFn = () => {
+                        if (copyOriginEl && copyOriginEl.parentNode) copyOriginEl.remove();
+                        copyOriginEl = null;
+                    };
+                    if (animate) flipSideSiblings(removeFn);
+                    else { removeFn(); updateAllContainerHeights(); }
+                }
+            }
+
+            function restoreCardToOrigin() {
+                if (copyOriginEl && copyOriginEl.parentNode) {
+                    copyOriginEl.parentNode.insertBefore(card, copyOriginEl);
+                    copyOriginEl.remove();
+                    copyOriginEl = null;
+                } else if (originalParent && document.body.contains(originalParent)) {
+                    if (originalNextSibling && originalNextSibling.parentNode === originalParent) {
+                        originalParent.insertBefore(card, originalNextSibling);
+                    } else {
+                        originalParent.appendChild(card);
+                    }
+                }
+                clearCardDragStyles(card);
+            }
+
+            function onCopyKeyChange(keyEvent) {
+                if (isDraggingActive && keyEvent.key === 'Control') {
+                    const copying = keyEvent.type === 'keydown';
+                    document.body.classList.toggle('is-drag-copying', copying);
+                    setCopyOriginVisible(copying);
+                }
+            }
 
             function onMouseMove(moveEvent) {
                 if (!isDraggingActive) {
@@ -1341,11 +1440,14 @@
 
                     isDraggingActive = true;
                     document.body.classList.add('is-dragging');
+                    document.body.classList.toggle('is-drag-copying', Boolean(moveEvent.ctrlKey));
                     card._justDragged = true;
 
                     const cardRect = card.getBoundingClientRect();
                     grabOffsetY = startY - cardRect.top;
                     grabOffsetX = startX - cardRect.left;
+                    originalParent = card.parentNode;
+                    originalNextSibling = card.nextElementSibling;
 
                     placeholder = document.createElement('div');
                     placeholder.className = 'bookmarkItemContainer drag-placeholder';
@@ -1365,6 +1467,11 @@
                     card.style.margin = '0';
                     card.style.zIndex = '300';
                     card.style.pointerEvents = 'none';
+
+                    setCopyOriginVisible(Boolean(moveEvent.ctrlKey));
+                } else {
+                    document.body.classList.toggle('is-drag-copying', Boolean(moveEvent.ctrlKey));
+                    setCopyOriginVisible(Boolean(moveEvent.ctrlKey));
                 }
 
                 card.style.top = ((moveEvent.clientY - grabOffsetY) / pageZoom) + 'px';
@@ -1451,7 +1558,12 @@
             function onMouseUp(upEvent) {
                 window.removeEventListener('mousemove', onMouseMove);
                 window.removeEventListener('mouseup', onMouseUp);
+                window.removeEventListener('keydown', onCopyKeyChange);
+                window.removeEventListener('keyup', onCopyKeyChange);
                 setDeleteBinHover(false);
+
+                const isCopy = Boolean(upEvent && upEvent.ctrlKey);
+                document.body.classList.remove('is-drag-copying');
 
                 if (!isDraggingActive) {
                     document.body.classList.remove('is-dragging');
@@ -1466,6 +1578,17 @@
                     const url = card.href;
 
                     document.body.classList.remove('is-dragging');
+                    if (isCopy) {
+                        if (placeholder && placeholder.parentNode) placeholder.remove();
+                        restoreCardToOrigin();
+                        setTimeout(() => { card._justDragged = false; }, 100);
+                        saveMainBookmarksOrder();
+                        updateAllContainerHeights();
+                        window.OneClickBookmarksBridge.commitBarDrop(name, url, dropAction);
+                        return;
+                    }
+
+                    setCopyOriginVisible(false, false);
                     if (placeholder && placeholder.parentNode) placeholder.remove();
 
                     card.style.transition = 'top 0.16s ease, left 0.16s ease, transform 0.16s ease, opacity 0.16s ease';
@@ -1483,6 +1606,7 @@
 
                 const droppedInBin = isCursorOverDeleteBin(upEvent.clientX, upEvent.clientY);
                 if (droppedInBin) {
+                    setCopyOriginVisible(false, false);
                     document.body.classList.remove('is-dragging');
 
                     const performDelete = () => {
@@ -1557,21 +1681,22 @@
                     if (cleanedUp) return;
                     cleanedUp = true;
 
-                    if (placeholder && placeholder.parentNode) {
-                        placeholder.parentNode.insertBefore(card, placeholder);
+                    if (isCopy && placeholder && placeholder.parentNode && originalParent) {
+                        const clone = card.cloneNode(true);
+                        clearCardDragStyles(clone);
+                        clone._justDragged = false;
+                        placeholder.parentNode.insertBefore(clone, placeholder);
                         placeholder.remove();
+                        restoreCardToOrigin();
+                    } else {
+                        setCopyOriginVisible(false, false);
+                        if (placeholder && placeholder.parentNode) {
+                            placeholder.parentNode.insertBefore(card, placeholder);
+                            placeholder.remove();
+                        }
+                        clearCardDragStyles(card);
                     }
 
-                    card.style.position = '';
-                    card.style.top = '';
-                    card.style.left = '';
-                    card.style.width = '';
-                    card.style.height = '';
-                    card.style.margin = '';
-                    card.style.zIndex = '';
-                    card.style.transition = '';
-                    card.style.pointerEvents = '';
-                    card.classList.remove('is-dragged-item');
                     document.body.classList.remove('is-dragging');
 
                     setTimeout(() => { card._justDragged = false; }, 100);
@@ -1586,6 +1711,8 @@
 
             window.addEventListener('mousemove', onMouseMove);
             window.addEventListener('mouseup', onMouseUp);
+            window.addEventListener('keydown', onCopyKeyChange);
+            window.addEventListener('keyup', onCopyKeyChange);
         });
 
         container.addEventListener('click', function(e) {

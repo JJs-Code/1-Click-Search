@@ -15,7 +15,7 @@
     let reloadTimer = null;
     let resizeRaf = null;
     let isDraggingBookmark = false;
-    let activeContextMenu = null;
+    let activeContextMenus = [];
 
     /** Reads a boolean ('on'/'off') toggle from localStorage with an optional default. */
     function isSettingEnabled(key, defaultOn = true) {
@@ -287,12 +287,24 @@
         return img;
     }
 
-    /** Closes any open custom bookmarks context menu. */
-    function closeContextMenu() {
-        if (activeContextMenu && activeContextMenu.parentNode) {
-            activeContextMenu.remove();
+    /** Returns true if `target` is inside any open custom context menu or submenu. */
+    function isInsideContextMenus(target) {
+        return Boolean(target) && activeContextMenus.some(entry => entry.menuEl.contains(target));
+    }
+
+    /** Closes open custom bookmarks context menus from `fromLevel` (default 0 = all). */
+    function closeContextMenu(fromLevel = 0) {
+        for (let i = activeContextMenus.length - 1; i >= fromLevel; i--) {
+            const entry = activeContextMenus[i];
+            if (entry.menuEl && entry.menuEl.parentNode) {
+                entry.menuEl.remove();
+            }
+            if (entry.triggerEl) {
+                entry.triggerEl.classList.remove('active');
+                entry.triggerEl.setAttribute('aria-expanded', 'false');
+            }
+            activeContextMenus.pop();
         }
-        activeContextMenu = null;
     }
 
     /** Opens a Settings tab at `#general` (focusing an existing Settings tab if already open). */
@@ -406,6 +418,8 @@
 
     const CONTEXT_ICON_PATHS = {
         'new-folder': 'M20 6h-8l-2-2H4c-1.11 0-1.99.89-1.99 2L2 18c0 1.11.89 2 2 2h16c1.11 0 2-.89 2-2V8c0-1.11-.89-2-2-2zm-1 8h-3v3h-2v-3h-3v-2h3V9h2v3h3v2z',
+        'open-new-tab': 'M19 19H5V5h7V3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14c1.1 0 2-.9 2-2v-7h-2v7zM14 3v2h3.59l-9.83 9.83 1.41 1.41L19 6.41V10h2V3h-7z',
+        'bookmarks-bar': 'M5 21c-1.1 0-2-.9-2-2V5c0-1.1.9-2 2-2h14c1.1 0 2 .9 2 2v14c0 1.1-.9 2-2 2H5zm0-13h14V5H5v3zm14 2H5v9h14v-9z',
         'align-left': 'M15 15H3v2h12v-2zm0-8H3v2h12V7zM3 13h18v-2H3v2zm0 8h18v-2H3v2zM3 3v2h18V3H3z',
         'align-center': 'M7 15v2h10v-2H7zm-4 6h18v-2H3v2zm0-8h18v-2H3v2zm4-6v2h10V7H7zM3 3v2h18V3H3z',
         'text': 'M10.9 4 5.2 19h2.3l1.35-3.6h6.3L16.5 19h2.3L13.1 4h-2.2zm-1.3 9.3L12 6.9l2.4 6.4H9.6z',
@@ -431,25 +445,38 @@
         return svg;
     }
 
-    /** Opens a custom context menu at `(clientX, clientY)` with the provided `items` array. */
-    function openContextMenu(clientX, clientY, items) {
-        closeContextMenu();
-
+    /** Builds a custom context menu DOM element at the specified nesting `level`. */
+    function createContextMenuElement(items, level) {
         const menu = document.createElement('div');
-        menu.id = 'chromeBookmarkContextMenu';
-        menu.className = 'chromeBookmarkDropdown chromeBookmarkContextMenu';
+        if (level === 0) {
+            menu.id = 'chromeBookmarkContextMenu';
+        }
+        menu.className = 'chromeBookmarkDropdown chromeBookmarkContextMenu' + (level > 0 ? ' chromeBookmarkContextSubmenu' : '');
         menu.setAttribute('role', 'menu');
+        menu.style.zIndex = String(750 + level);
+
+        menu.addEventListener('click', (e) => {
+            e.stopPropagation();
+        });
+        menu.addEventListener('contextmenu', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+        });
 
         items.forEach((item) => {
             if (item.separator) {
                 const sep = document.createElement('div');
                 sep.className = 'chromeBookmarkContextSeparator';
+                sep.setAttribute('role', 'separator');
                 menu.appendChild(sep);
                 return;
             }
             const btn = document.createElement('button');
             btn.type = 'button';
-            btn.className = 'chromeBookmarkDropdownItem' + (item.danger ? ' chromeBookmarkContextDanger' : '');
+            const hasSubmenu = Array.isArray(item.submenu);
+            btn.className = 'chromeBookmarkDropdownItem'
+                + (item.danger ? ' chromeBookmarkContextDanger' : '')
+                + (hasSubmenu ? ' chromeBookmarkContextSubmenuTrigger' : '');
             if (item.icon) {
                 const iconEl = createContextIconSvg(item.icon);
                 if (iconEl) btn.appendChild(iconEl);
@@ -459,16 +486,85 @@
             labelSpan.textContent = item.label;
             btn.appendChild(labelSpan);
             btn.setAttribute('role', 'menuitem');
-            btn.addEventListener('click', (e) => {
-                e.stopPropagation();
-                closeContextMenu();
-                item.onClick();
-            });
+
+            if (hasSubmenu) {
+                btn.setAttribute('aria-haspopup', 'true');
+                btn.setAttribute('aria-expanded', 'false');
+                btn.appendChild(createChevronSvg());
+
+                const ensureSubmenuOpen = () => {
+                    const currentAtNext = activeContextMenus[level + 1];
+                    if (currentAtNext && currentAtNext.triggerEl === btn) return;
+                    openContextSubmenu(item.submenu, btn, menu, level + 1);
+                };
+
+                btn.addEventListener('mouseenter', ensureSubmenuOpen);
+                btn.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    ensureSubmenuOpen();
+                });
+            } else {
+                btn.addEventListener('mouseenter', () => {
+                    closeContextMenu(level + 1);
+                });
+                btn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    closeContextMenu();
+                    if (typeof item.onClick === 'function') {
+                        item.onClick();
+                    }
+                });
+            }
             menu.appendChild(btn);
         });
 
+        return menu;
+    }
+
+    /** Opens a nested context submenu positioned next to its `triggerEl` inside `parentMenuEl`. */
+    function openContextSubmenu(items, triggerEl, parentMenuEl, level) {
+        closeContextMenu(level);
+
+        const submenu = createContextMenuElement(items, level);
+        document.body.appendChild(submenu);
+        triggerEl.classList.add('active');
+        triggerEl.setAttribute('aria-expanded', 'true');
+        activeContextMenus.push({ menuEl: submenu, triggerEl });
+
+        const pageZoom = getPageZoom();
+        const margin = 8;
+        const vw = window.innerWidth / pageZoom;
+        const vh = window.innerHeight / pageZoom;
+        const parentRect = parentMenuEl.getBoundingClientRect();
+        const triggerRect = triggerEl.getBoundingClientRect();
+        const subRect = submenu.getBoundingClientRect();
+        const subW = subRect.width / pageZoom;
+        const subH = subRect.height / pageZoom;
+
+        let left = (parentRect.right / pageZoom) + 2;
+        if (left + subW > vw - margin) {
+            left = (parentRect.left / pageZoom) - subW - 2;
+        }
+        left = Math.max(margin, left);
+
+        let top = (triggerRect.top / pageZoom) - 6;
+        if (top + subH > vh - margin) {
+            top = Math.max(margin, vh - subH - margin);
+        }
+        top = Math.max(margin, top);
+
+        submenu.style.left = `${left}px`;
+        submenu.style.top = `${top}px`;
+    }
+
+    /** Opens a custom context menu at `(clientX, clientY)` with the provided `items` array. */
+    function openContextMenu(clientX, clientY, items) {
+        closeContextMenu();
+
+        const menu = createContextMenuElement(items, 0);
         document.body.appendChild(menu);
-        activeContextMenu = menu;
+        activeContextMenus.push({ menuEl: menu, triggerEl: null });
 
         const pageZoom = getPageZoom();
         const margin = 8;
@@ -486,8 +582,8 @@
         menu.style.top = `${top}px`;
     }
 
-    /** Opens the context menu for an empty area of the bookmarks bar. */
-    function openEmptyBarContextMenu(e) {
+    /** Builds the context menu items for the Bookmarks Bar configuration/actions menu. */
+    function buildEmptyBarContextItems() {
         const isCentered = isSettingEnabled('centerChromeBookmarksBar', true);
         const isBarShape = document.documentElement.classList.contains('bookmarks-bar-shape-bar');
         const hideTextRaw = localStorage.getItem('hideChromeBookmarksBarText');
@@ -569,14 +665,39 @@
             }
         );
 
-        openContextMenu(e.clientX, e.clientY, menuItems);
+        return menuItems;
+    }
+
+    /** Opens the context menu for an empty area of the bookmarks bar. */
+    function openEmptyBarContextMenu(e) {
+        openContextMenu(e.clientX, e.clientY, buildEmptyBarContextItems());
     }
 
     /** Opens the context menu for an existing bookmark or folder node. */
-    function openNodeContextMenu(e, node) {
+    function openNodeContextMenu(e, node, isRoot = false) {
         const isFolder = !node.url;
-        if (isFolder) {
-            openContextMenu(e.clientX, e.clientY, [
+        const menuItems = isFolder
+            ? [
+                {
+                    label: 'New subfolder',
+                    icon: 'new-folder',
+                    onClick: () => {
+                        closeDropdowns(0);
+                        showBookmarkPromptDialog({
+                            title: 'New subfolder',
+                            fields: [{ label: 'Name', value: 'New folder', placeholder: 'Folder name' }],
+                            confirmLabel: 'Create',
+                            onConfirm: ([name]) => {
+                                if (!name) return false;
+                                if (typeof chrome !== 'undefined' && chrome.bookmarks && chrome.bookmarks.create) {
+                                    chrome.bookmarks.create({ parentId: node.id, title: name }, () => {
+                                        scheduleBookmarksReload();
+                                    });
+                                }
+                            }
+                        });
+                    }
+                },
                 {
                     label: 'Rename',
                     icon: 'edit',
@@ -608,9 +729,20 @@
                         }
                     }
                 }
-            ]);
-        } else {
-            openContextMenu(e.clientX, e.clientY, [
+            ]
+            : [
+                {
+                    label: 'Open in new tab',
+                    icon: 'open-new-tab',
+                    onClick: () => {
+                        closeDropdowns(0);
+                        if (typeof chrome !== 'undefined' && chrome.tabs && chrome.tabs.create) {
+                            chrome.tabs.create({ url: node.url });
+                        } else {
+                            window.open(node.url, '_blank', 'noopener,noreferrer');
+                        }
+                    }
+                },
                 {
                     label: 'Edit',
                     icon: 'edit',
@@ -650,8 +782,20 @@
                         }
                     }
                 }
-            ]);
+            ];
+
+        if (isRoot) {
+            menuItems.push(
+                { separator: true },
+                {
+                    label: 'Bookmarks bar',
+                    icon: 'bookmarks-bar',
+                    submenu: buildEmptyBarContextItems()
+                }
+            );
         }
+
+        openContextMenu(e.clientX, e.clientY, menuItems);
     }
 
     /** Closes all open folder/overflow dropdown menus from `fromLevel` (default 0 = all). */
@@ -1091,6 +1235,7 @@
             const pageZoom = getPageZoom();
             let dragStarted = false;
             let placeholder = null;
+            let copyOriginEl = null;
             let originalParent = null;
             let originalNextSibling = null;
             let grabOffsetX = 0;
@@ -1108,6 +1253,106 @@
                 isActive: () => dragStarted
             });
 
+            function clearElDragStyles(targetEl) {
+                targetEl.style.position = '';
+                targetEl.style.top = '';
+                targetEl.style.left = '';
+                targetEl.style.width = '';
+                targetEl.style.height = '';
+                targetEl.style.margin = '';
+                targetEl.style.zIndex = '';
+                targetEl.style.transition = '';
+                targetEl.style.transform = '';
+                targetEl.style.pointerEvents = '';
+                targetEl.classList.remove('is-dragged-item', 'chromeBookmarkFloatingItem');
+            }
+
+            function flipContainerSiblings(container, mutateFn) {
+                if (!container || !document.body.contains(container)) {
+                    mutateFn();
+                    return;
+                }
+                const isHorizontal = container === trackEl;
+                const selector = isHorizontal
+                    ? '.chromeBookmarkItem:not(.chromeBookmarkOverflowed):not(.is-dragged-item):not(.drag-placeholder)'
+                    : '.chromeBookmarkDropdownItem:not(.is-dragged-item):not(.drag-placeholder)';
+                const siblings = [...container.querySelectorAll(selector)];
+                const firstPos = new Map();
+                siblings.forEach(sib => {
+                    const r = sib.getBoundingClientRect();
+                    firstPos.set(sib, isHorizontal ? r.left : r.top);
+                });
+
+                mutateFn();
+
+                siblings.forEach(sib => {
+                    if (!sib.parentNode) return;
+                    const first = firstPos.get(sib);
+                    if (first === undefined) return;
+                    const r = sib.getBoundingClientRect();
+                    const last = isHorizontal ? r.left : r.top;
+                    const delta = (first - last) / pageZoom;
+                    if (Math.abs(delta) > 0.5) {
+                        sib.style.transition = 'none';
+                        sib.style.transform = isHorizontal ? `translateX(${delta}px)` : `translateY(${delta}px)`;
+                        sib.offsetHeight;
+                        sib.style.transition = 'transform 0.22s cubic-bezier(0.2, 0, 0, 1)';
+                        sib.style.transform = '';
+                        const onEnd = () => {
+                            sib.style.transition = '';
+                            sib.removeEventListener('transitionend', onEnd);
+                        };
+                        sib.addEventListener('transitionend', onEnd);
+                    }
+                });
+            }
+
+            function setCopyOriginVisible(show, animate = true) {
+                if (show && originalParent && document.body.contains(originalParent)) {
+                    if (!copyOriginEl) {
+                        const insertFn = () => {
+                            copyOriginEl = el.cloneNode(true);
+                            copyOriginEl._bookmarkNode = node;
+                            clearElDragStyles(copyOriginEl);
+                            if (placeholder && placeholder.parentNode === originalParent) {
+                                originalParent.insertBefore(copyOriginEl, placeholder);
+                            } else if (originalNextSibling && originalNextSibling.parentNode === originalParent) {
+                                originalParent.insertBefore(copyOriginEl, originalNextSibling);
+                            } else {
+                                originalParent.appendChild(copyOriginEl);
+                            }
+                        };
+                        if (animate) flipContainerSiblings(originalParent, insertFn);
+                        else insertFn();
+                    }
+                } else if (copyOriginEl) {
+                    const parent = copyOriginEl.parentNode;
+                    const removeFn = () => {
+                        if (copyOriginEl && copyOriginEl.parentNode) copyOriginEl.remove();
+                        copyOriginEl = null;
+                    };
+                    if (animate && parent) flipContainerSiblings(parent, removeFn);
+                    else removeFn();
+                }
+            }
+
+            function restoreElToOrigin() {
+                if (copyOriginEl && copyOriginEl.parentNode) {
+                    copyOriginEl.parentNode.insertBefore(el, copyOriginEl);
+                    copyOriginEl.remove();
+                    copyOriginEl = null;
+                } else if (originalParent && document.body.contains(originalParent)) {
+                    if (originalNextSibling && originalNextSibling.parentNode === originalParent) {
+                        originalParent.insertBefore(el, originalNextSibling);
+                    } else {
+                        originalParent.appendChild(el);
+                    }
+                } else if (el.parentNode) {
+                    el.remove();
+                }
+                clearElDragStyles(el);
+            }
+
             function restorePlaceholderToOrigin() {
                 if (!placeholder || !originalParent) return;
                 placeholder.style.display = '';
@@ -1115,6 +1360,14 @@
                     originalParent.insertBefore(placeholder, originalNextSibling);
                 } else {
                     originalParent.appendChild(placeholder);
+                }
+            }
+
+            function onCopyKeyChange(keyEvent) {
+                if (dragStarted && keyEvent.key === 'Control') {
+                    const copying = keyEvent.type === 'keydown';
+                    document.body.classList.toggle('is-drag-copying', copying);
+                    setCopyOriginVisible(copying);
                 }
             }
 
@@ -1127,6 +1380,7 @@
                     isDraggingBookmark = true;
                     el._justDragged = true;
                     document.body.classList.add('is-bookmark-dragging');
+                    document.body.classList.toggle('is-drag-copying', Boolean(moveEvent.ctrlKey));
 
                     const elRect = el.getBoundingClientRect();
                     grabOffsetX = startX - elRect.left;
@@ -1152,26 +1406,50 @@
                     el.style.zIndex = '800';
                     el.style.pointerEvents = 'none';
                     document.body.appendChild(el);
+
+                    setCopyOriginVisible(Boolean(moveEvent.ctrlKey));
+                } else {
+                    document.body.classList.toggle('is-drag-copying', Boolean(moveEvent.ctrlKey));
+                    setCopyOriginVisible(Boolean(moveEvent.ctrlKey));
                 }
 
                 session.update(moveEvent.clientX, moveEvent.clientY);
             }
 
-            function onMouseUp() {
+            function onMouseUp(upEvent) {
                 window.removeEventListener('mousemove', onMouseMove);
                 window.removeEventListener('mouseup', onMouseUp);
+                window.removeEventListener('keydown', onCopyKeyChange);
+                window.removeEventListener('keyup', onCopyKeyChange);
                 const currentDropAction = session.getDropAction();
                 session.cleanup();
 
                 if (!dragStarted) return;
 
-                document.body.classList.remove('is-bookmark-dragging');
+                const isCopy = Boolean(upEvent && upEvent.ctrlKey);
+                document.body.classList.remove('is-bookmark-dragging', 'is-drag-copying');
                 isDraggingBookmark = false;
                 setTimeout(() => { el._justDragged = false; }, 120);
 
                 if (currentDropAction && currentDropAction.type === 'to-side') {
                     const sideBridge = window.OneClickBookmarksBridge;
                     const targetRect = currentDropAction.rect;
+                    const copied = Boolean(sideBridge && sideBridge.commitSideDrop && sideBridge.commitSideDrop(node));
+                    if (isCopy) {
+                        const ghost = el.cloneNode(true);
+                        document.body.appendChild(ghost);
+                        ghost.style.transition = 'top 0.16s ease, left 0.16s ease, transform 0.16s ease, opacity 0.16s ease';
+                        ghost.style.top = (targetRect.top / pageZoom) + 'px';
+                        ghost.style.left = (targetRect.left / pageZoom) + 'px';
+                        ghost.style.transform = 'scale(0.35)';
+                        ghost.style.opacity = '0';
+                        setTimeout(() => { if (ghost.parentNode) ghost.remove(); }, 170);
+
+                        if (placeholder && placeholder.parentNode) placeholder.remove();
+                        restoreElToOrigin();
+                        return;
+                    }
+                    setCopyOriginVisible(false, false);
                     el.style.transition = 'top 0.16s ease, left 0.16s ease, transform 0.16s ease, opacity 0.16s ease';
                     el.style.top = (targetRect.top / pageZoom) + 'px';
                     el.style.left = (targetRect.left / pageZoom) + 'px';
@@ -1181,7 +1459,7 @@
                     setTimeout(() => {
                         if (el.parentNode) el.remove();
                     }, 170);
-                    if (sideBridge && sideBridge.commitSideDrop && sideBridge.commitSideDrop(node)) {
+                    if (copied) {
                         chrome.bookmarks.remove(node.id, () => {
                             if (chrome.runtime && chrome.runtime.lastError) return;
                             scheduleBookmarksReload();
@@ -1197,8 +1475,29 @@
                 if (currentDropAction && currentDropAction.type === 'into') {
                     const targetParentId = currentDropAction.parentId;
                     if (targetParentId === node.parentId || isDescendantOrSelf(targetParentId, node)) {
+                        setCopyOriginVisible(false);
                         restorePlaceholderToOrigin();
+                    } else if (isCopy && node.url) {
+                        const ghost = el.cloneNode(true);
+                        document.body.appendChild(ghost);
+                        ghost.style.transition = 'transform 0.16s ease, opacity 0.16s ease';
+                        ghost.style.transform = 'scale(0.25)';
+                        ghost.style.opacity = '0';
+                        setTimeout(() => { if (ghost.parentNode) ghost.remove(); }, 170);
+
+                        if (placeholder && placeholder.parentNode) placeholder.remove();
+                        restoreElToOrigin();
+                        chrome.bookmarks.create({
+                            parentId: targetParentId,
+                            title: node.title || node.url,
+                            url: node.url
+                        }, () => {
+                            if (chrome.runtime && chrome.runtime.lastError) return;
+                            scheduleBookmarksReload();
+                        });
+                        return;
                     } else {
+                        setCopyOriginVisible(false);
                         el.style.transition = 'transform 0.16s ease, opacity 0.16s ease';
                         el.style.transform = 'scale(0.25)';
                         el.style.opacity = '0';
@@ -1215,9 +1514,44 @@
                 }
 
                 if (!currentDropAction || placeholder.style.display === 'none') {
+                    setCopyOriginVisible(false, false);
                     restorePlaceholderToOrigin();
+                } else if (isCopy && node.url && currentDropAction.type === 'reorder') {
+                    const targetRect = placeholder.getBoundingClientRect();
+                    const ghost = el.cloneNode(true);
+                    document.body.appendChild(ghost);
+                    ghost.style.transition = 'top 0.18s cubic-bezier(0.2, 0, 0, 1), left 0.18s cubic-bezier(0.2, 0, 0, 1), transform 0.18s cubic-bezier(0.2, 0, 0, 1)';
+                    ghost.style.top = (targetRect.top / pageZoom) + 'px';
+                    ghost.style.left = (targetRect.left / pageZoom) + 'px';
+                    ghost.style.transform = '';
+                    let ghostDone = false;
+                    const finishGhost = () => {
+                        if (ghostDone) return;
+                        ghostDone = true;
+                        if (placeholder && placeholder.parentNode) {
+                            placeholder.parentNode.insertBefore(ghost, placeholder);
+                            placeholder.remove();
+                        } else if (ghost.parentNode) {
+                            ghost.remove();
+                        }
+                        clearElDragStyles(ghost);
+                        chrome.bookmarks.create({
+                            parentId: currentDropAction.parentId,
+                            index: currentDropAction.index,
+                            title: node.title || node.url,
+                            url: node.url
+                        }, () => {
+                            if (chrome.runtime && chrome.runtime.lastError) return;
+                            scheduleBookmarksReload();
+                        });
+                    };
+                    ghost.addEventListener('transitionend', finishGhost, { once: true });
+                    setTimeout(finishGhost, 200);
+                    restoreElToOrigin();
+                    return;
                 }
 
+                setCopyOriginVisible(false, false);
                 const targetRect = placeholder.getBoundingClientRect();
                 el.style.transition = 'top 0.18s cubic-bezier(0.2, 0, 0, 1), left 0.18s cubic-bezier(0.2, 0, 0, 1), transform 0.18s cubic-bezier(0.2, 0, 0, 1)';
                 el.style.top = (targetRect.top / pageZoom) + 'px';
@@ -1236,17 +1570,7 @@
                         el.remove();
                     }
 
-                    el.style.position = '';
-                    el.style.top = '';
-                    el.style.left = '';
-                    el.style.width = '';
-                    el.style.height = '';
-                    el.style.margin = '';
-                    el.style.zIndex = '';
-                    el.style.transition = '';
-                    el.style.transform = '';
-                    el.style.pointerEvents = '';
-                    el.classList.remove('is-dragged-item', 'chromeBookmarkFloatingItem');
+                    clearElDragStyles(el);
 
                     if (currentDropAction && currentDropAction.type === 'reorder') {
                         const sameParent = node.parentId === currentDropAction.parentId;
@@ -1265,6 +1589,8 @@
 
             window.addEventListener('mousemove', onMouseMove);
             window.addEventListener('mouseup', onMouseUp);
+            window.addEventListener('keydown', onCopyKeyChange);
+            window.addEventListener('keyup', onCopyKeyChange);
         });
     }
 
@@ -1274,6 +1600,7 @@
      * even when root bar labels are hidden in General Settings.
      */
     function openDropdown(nodes, triggerEl, level, folderId = null) {
+        closeContextMenu();
         closeDropdowns(level);
 
         const menuEl = document.createElement('div');
@@ -1304,14 +1631,14 @@
                     link.appendChild(titleSpan);
 
                     link.addEventListener('mouseenter', () => {
-                        if (!isDraggingBookmark && !document.body.classList.contains('is-dragging')) {
+                        if (!isDraggingBookmark && !document.body.classList.contains('is-dragging') && activeContextMenus.length === 0) {
                             closeDropdowns(level + 1);
                         }
                     });
                     link.addEventListener('contextmenu', (e) => {
                         e.preventDefault();
                         e.stopPropagation();
-                        openNodeContextMenu(e, node);
+                        openNodeContextMenu(e, node, false);
                     });
                     attachBookmarkDragSupport(link, node);
                     menuEl.appendChild(link);
@@ -1335,7 +1662,7 @@
                     folderBtn.appendChild(createChevronSvg());
 
                     folderBtn.addEventListener('mouseenter', () => {
-                        if (!isDraggingBookmark && !document.body.classList.contains('is-dragging')) {
+                        if (!isDraggingBookmark && !document.body.classList.contains('is-dragging') && activeContextMenus.length === 0) {
                             openDropdown(node.children || [], folderBtn, level + 1, node.id);
                         }
                     });
@@ -1347,7 +1674,7 @@
                     folderBtn.addEventListener('contextmenu', (e) => {
                         e.preventDefault();
                         e.stopPropagation();
-                        openNodeContextMenu(e, node);
+                        openNodeContextMenu(e, node, false);
                     });
 
                     attachBookmarkDragSupport(folderBtn, node);
@@ -1386,7 +1713,8 @@
             link.addEventListener('contextmenu', (e) => {
                 e.preventDefault();
                 e.stopPropagation();
-                openNodeContextMenu(e, node);
+                closeDropdowns(0);
+                openNodeContextMenu(e, node, true);
             });
             attachBookmarkDragSupport(link, node);
             return link;
@@ -1415,14 +1743,15 @@
             }
         });
         folderBtn.addEventListener('mouseenter', () => {
-            if (openRootTrigger && openRootTrigger !== folderBtn && !isDraggingBookmark) {
+            if (openRootTrigger && openRootTrigger !== folderBtn && !isDraggingBookmark && activeContextMenus.length === 0) {
                 openDropdown(node.children || [], folderBtn, 0, node.id);
             }
         });
         folderBtn.addEventListener('contextmenu', (e) => {
             e.preventDefault();
             e.stopPropagation();
-            openNodeContextMenu(e, node);
+            closeDropdowns(0);
+            openNodeContextMenu(e, node, true);
         });
 
         attachBookmarkDragSupport(folderBtn, node);
@@ -1431,6 +1760,7 @@
 
     /** Measures available width and moves any overflowing root items into the "»" overflow menu. */
     function updateOverflowLayout() {
+        closeContextMenu();
         closeDropdowns(0);
         const items = [...trackEl.children];
         overflowNodes = [];
@@ -1536,6 +1866,7 @@
 
     /** Renders the root bookmarks bar and updates overflow layout. */
     function renderBookmarksBar() {
+        closeContextMenu();
         closeDropdowns(0);
         trackEl.innerHTML = '';
 
@@ -1596,7 +1927,7 @@
         }
     });
     overflowBtn.addEventListener('mouseenter', () => {
-        if (openRootTrigger && openRootTrigger !== overflowBtn && !isDraggingBookmark) {
+        if (openRootTrigger && openRootTrigger !== overflowBtn && !isDraggingBookmark && activeContextMenus.length === 0) {
             openDropdown(overflowNodes, overflowBtn, 0, bookmarksBarId);
         }
     });
@@ -1624,8 +1955,14 @@
         openEmptyBarContextMenu(e);
     });
 
+    document.addEventListener('mousedown', (e) => {
+        if (activeContextMenus.length > 0 && !isInsideContextMenus(e.target)) {
+            closeContextMenu();
+        }
+    }, true);
+
     document.addEventListener('click', (e) => {
-        if (activeContextMenu && !activeContextMenu.contains(e.target)) {
+        if (activeContextMenus.length > 0 && !isInsideContextMenus(e.target)) {
             closeContextMenu();
         }
         if (openMenus.length === 0) return;
@@ -1638,7 +1975,7 @@
 
     document.addEventListener('keydown', (e) => {
         if (e.key === 'Escape') {
-            if (activeContextMenu) {
+            if (activeContextMenus.length > 0) {
                 closeContextMenu();
                 return;
             }
