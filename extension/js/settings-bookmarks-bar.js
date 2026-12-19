@@ -218,7 +218,6 @@
                     img.classList.toggle('chromeBookmarkIconInvertLight', tone === 'light');
                     img.classList.toggle('chromeBookmarkIconInvertHueDark', tone === 'dark-color');
                     img.classList.toggle('chromeBookmarkIconInvertHueLight', tone === 'light-color');
-                    img.classList.toggle('chromeBookmarkIconLiftDark', tone === 'dark-tile');
                 };
                 img.addEventListener('load', applyMonochromeTone);
 

@@ -589,7 +589,7 @@ html.bookmarks-bar-shape-notch #chromeBookmarksBar {
     right: auto;
     transform: translateX(-50%);
     width: fit-content;
-    max-width: calc((100% - 32px) / var(--bookmarks-bar-scale, 1));
+    max-width: calc(100% - 24px / var(--bookmarks-bar-scale, 1));
     height: 36px;
     padding: 0 14px;
     border-radius: 0 0 18px 18px;
@@ -602,7 +602,7 @@ html.bookmarks-bar-shape-island #chromeBookmarksBar {
     right: auto;
     transform: translateX(-50%);
     width: fit-content;
-    max-width: calc((100% - 32px) / var(--bookmarks-bar-scale, 1));
+    max-width: calc(100% - 24px / var(--bookmarks-bar-scale, 1));
     height: 38px;
     padding: 0 12px;
     border-radius: 999px;
@@ -634,9 +634,6 @@ html.bookmarks-bar-theme-light .chromeBookmarkDropdownItem.active {
 .chromeBookmarkIconInvertHueLight {
     filter: none;
 }
-.chromeBookmarkIconLiftDark {
-    filter: brightness(1.38) drop-shadow(0 0 1.5px rgba(255, 255, 255, 0.45));
-}
 html.bookmarks-bar-theme-light .chromeBookmarkIconInvertDark {
     filter: none;
 }
@@ -648,9 +645,6 @@ html.bookmarks-bar-theme-light .chromeBookmarkIconInvertHueDark {
 }
 html.bookmarks-bar-theme-light .chromeBookmarkIconInvertHueLight {
     filter: invert(1) hue-rotate(180deg);
-}
-html.bookmarks-bar-theme-light .chromeBookmarkIconLiftDark {
-    filter: none;
 }
 
 /* Bookmarks Bar Style: Solid */
@@ -763,9 +757,6 @@ html.bookmarks-bar-theme-default.bookmarks-bar-auto-light .chromeBookmarkIconInv
 html.bookmarks-bar-theme-default.bookmarks-bar-auto-light .chromeBookmarkIconInvertHueLight {
     filter: invert(1) hue-rotate(180deg);
 }
-html.bookmarks-bar-theme-default.bookmarks-bar-auto-light .chromeBookmarkIconLiftDark {
-    filter: none;
-}
 html.bookmarks-bar-border-solid.bookmarks-bar-theme-default.bookmarks-bar-auto-light #chromeBookmarksBar,
 html.bookmarks-bar-border-solid.bookmarks-bar-theme-default.bookmarks-bar-auto-light .chromeBookmarkDropdown {
     border-color: rgba(0, 0, 0, 0.16);
@@ -813,9 +804,6 @@ html.bookmarks-bar-theme-default.bookmarks-bar-auto-dark .chromeBookmarkIconInve
 }
 html.bookmarks-bar-theme-default.bookmarks-bar-auto-dark .chromeBookmarkIconInvertHueLight {
     filter: none;
-}
-html.bookmarks-bar-theme-default.bookmarks-bar-auto-dark .chromeBookmarkIconLiftDark {
-    filter: brightness(1.38) drop-shadow(0 0 1.5px rgba(255, 255, 255, 0.45));
 }
 html.bookmarks-bar-border-solid.bookmarks-bar-theme-default.bookmarks-bar-auto-dark #chromeBookmarksBar,
 html.bookmarks-bar-border-solid.bookmarks-bar-theme-default.bookmarks-bar-auto-dark .chromeBookmarkDropdown {
@@ -931,9 +919,6 @@ html.bookmarks-bar-theme-default.bookmarks-bar-auto-light .chromeBookmarkIconInv
 html.bookmarks-bar-theme-default.bookmarks-bar-auto-light .chromeBookmarkIconInvertHueLight {
     filter: invert(1) hue-rotate(180deg);
 }
-html.bookmarks-bar-theme-default.bookmarks-bar-auto-light .chromeBookmarkIconLiftDark {
-    filter: none;
-}
 html.bookmarks-bar-border-solid.bookmarks-bar-theme-default.bookmarks-bar-auto-light #chromeBookmarksBar,
 html.bookmarks-bar-border-solid.bookmarks-bar-theme-default.bookmarks-bar-auto-light .chromeBookmarkDropdown {
     border-color: rgba(0, 0, 0, 0.16);
@@ -982,9 +967,6 @@ html.bookmarks-bar-theme-default.bookmarks-bar-auto-dark .chromeBookmarkIconInve
 html.bookmarks-bar-theme-default.bookmarks-bar-auto-dark .chromeBookmarkIconInvertHueLight {
     filter: none;
 }
-html.bookmarks-bar-theme-default.bookmarks-bar-auto-dark .chromeBookmarkIconLiftDark {
-    filter: brightness(1.38) drop-shadow(0 0 1.5px rgba(255, 255, 255, 0.45));
-}
 html.bookmarks-bar-border-solid.bookmarks-bar-theme-default.bookmarks-bar-auto-dark #chromeBookmarksBar,
 html.bookmarks-bar-border-solid.bookmarks-bar-theme-default.bookmarks-bar-auto-dark .chromeBookmarkDropdown {
     border-color: rgba(255, 255, 255, 0.22);
@@ -1014,8 +996,8 @@ html.bookmarks-bar-overlaps-left:not(.no-chrome-bookmarks-bar) #headingContainer
 }
 html.bookmarks-bar-shape-bar:not(.no-chrome-bookmarks-bar) #settingsPageButton,
 html.bookmarks-bar-shape-bar:not(.no-chrome-bookmarks-bar) #deleteBinButton,
-html.bookmarks-bar-overlaps-right:not(.no-chrome-bookmarks-bar) #settingsPageButton,
-html.bookmarks-bar-overlaps-right:not(.no-chrome-bookmarks-bar) #deleteBinButton {
+html.bookmarks-bar-overlaps-left:not(.no-chrome-bookmarks-bar) #deleteBinButton,
+html.bookmarks-bar-overlaps-right:not(.no-chrome-bookmarks-bar) #settingsPageButton {
     top: calc(23px + 36px * var(--bookmarks-bar-scale, 1));
 }
 html:not(.no-chrome-bookmarks-bar) #searchBarContainer {
@@ -1026,7 +1008,7 @@ html:not(.no-chrome-bookmarks-bar) #searchBarContainer {
 #chromeBookmarksTrack {
     display: flex;
     align-items: center;
-    justify-content: center;
+    justify-content: flex-start;
     gap: 4px;
     min-width: 0;
     overflow: hidden;
@@ -1333,10 +1315,6 @@ html.bookmarks-bar-border-liquid.bookmarks-bar-theme-default.bookmarks-bar-auto-
 
     html.bookmarks-bar-theme-default .chromeBookmarkIconInvertHueLight {
         filter: invert(1) hue-rotate(180deg);
-    }
-
-    html.bookmarks-bar-theme-default .chromeBookmarkIconLiftDark {
-        filter: none;
     }
 
     html.bookmarks-bar-theme-default .chromeBookmarkDropdownItem:hover,

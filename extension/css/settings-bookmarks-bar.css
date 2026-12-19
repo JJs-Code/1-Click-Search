@@ -392,9 +392,6 @@
 #bookmarksBarPreviewBar .chromeBookmarkIconInvertHueLight {
     filter: none;
 }
-#bookmarksBarPreviewBar .chromeBookmarkIconLiftDark {
-    filter: brightness(1.38) drop-shadow(0 0 1.5px rgba(255, 255, 255, 0.45));
-}
 #bookmarksBarPreviewStage.bookmarks-bar-theme-light #bookmarksBarPreviewBar .chromeBookmarkIconInvertDark {
     filter: none;
 }
@@ -406,9 +403,6 @@
 }
 #bookmarksBarPreviewStage.bookmarks-bar-theme-light #bookmarksBarPreviewBar .chromeBookmarkIconInvertHueLight {
     filter: invert(1) hue-rotate(180deg);
-}
-#bookmarksBarPreviewStage.bookmarks-bar-theme-light #bookmarksBarPreviewBar .chromeBookmarkIconLiftDark {
-    filter: none;
 }
 @media (prefers-color-scheme: light) {
     #bookmarksBarPreviewStage.bookmarks-bar-theme-default #bookmarksBarPreviewBar .chromeBookmarkItem:hover {
@@ -428,9 +422,6 @@
     }
     #bookmarksBarPreviewStage.bookmarks-bar-theme-default #bookmarksBarPreviewBar .chromeBookmarkIconInvertHueLight {
         filter: invert(1) hue-rotate(180deg);
-    }
-    #bookmarksBarPreviewStage.bookmarks-bar-theme-default #bookmarksBarPreviewBar .chromeBookmarkIconLiftDark {
-        filter: none;
     }
 }
 
@@ -526,9 +517,6 @@
 #bookmarksBarPreviewStage.bookmarks-bar-theme-default.bookmarks-bar-auto-light #bookmarksBarPreviewBar .chromeBookmarkIconInvertHueLight {
     filter: invert(1) hue-rotate(180deg);
 }
-#bookmarksBarPreviewStage.bookmarks-bar-theme-default.bookmarks-bar-auto-light #bookmarksBarPreviewBar .chromeBookmarkIconLiftDark {
-    filter: none;
-}
 #bookmarksBarPreviewStage.bookmarks-bar-border-solid.bookmarks-bar-theme-default.bookmarks-bar-auto-light #bookmarksBarPreviewBar {
     border-color: rgba(0, 0, 0, 0.16);
 }
@@ -567,9 +555,6 @@
 }
 #bookmarksBarPreviewStage.bookmarks-bar-theme-default.bookmarks-bar-auto-dark #bookmarksBarPreviewBar .chromeBookmarkIconInvertHueLight {
     filter: none;
-}
-#bookmarksBarPreviewStage.bookmarks-bar-theme-default.bookmarks-bar-auto-dark #bookmarksBarPreviewBar .chromeBookmarkIconLiftDark {
-    filter: brightness(1.38) drop-shadow(0 0 1.5px rgba(255, 255, 255, 0.45));
 }
 #bookmarksBarPreviewStage.bookmarks-bar-border-solid.bookmarks-bar-theme-default.bookmarks-bar-auto-dark #bookmarksBarPreviewBar {
     border-color: rgba(255, 255, 255, 0.22);
@@ -668,9 +653,6 @@
 #bookmarksBarPreviewStage.bookmarks-bar-theme-default.bookmarks-bar-auto-light #bookmarksBarPreviewBar .chromeBookmarkIconInvertHueLight {
     filter: invert(1) hue-rotate(180deg);
 }
-#bookmarksBarPreviewStage.bookmarks-bar-theme-default.bookmarks-bar-auto-light #bookmarksBarPreviewBar .chromeBookmarkIconLiftDark {
-    filter: none;
-}
 #bookmarksBarPreviewStage.bookmarks-bar-border-solid.bookmarks-bar-theme-default.bookmarks-bar-auto-light #bookmarksBarPreviewBar {
     border-color: rgba(0, 0, 0, 0.16);
 }
@@ -709,9 +691,6 @@
 }
 #bookmarksBarPreviewStage.bookmarks-bar-theme-default.bookmarks-bar-auto-dark #bookmarksBarPreviewBar .chromeBookmarkIconInvertHueLight {
     filter: none;
-}
-#bookmarksBarPreviewStage.bookmarks-bar-theme-default.bookmarks-bar-auto-dark #bookmarksBarPreviewBar .chromeBookmarkIconLiftDark {
-    filter: brightness(1.38) drop-shadow(0 0 1.5px rgba(255, 255, 255, 0.45));
 }
 #bookmarksBarPreviewStage.bookmarks-bar-border-solid.bookmarks-bar-theme-default.bookmarks-bar-auto-dark #bookmarksBarPreviewBar {
     border-color: rgba(255, 255, 255, 0.22);

@@ -1201,10 +1201,114 @@
         }, true);
 
         searchBarsElement.addEventListener('contextmenu', function(e) {
-            const handle = e.target.closest('.inputContainer > a, .engine-icon');
-            if (!handle) return;
+            const card = e.target.closest('.inputContainer');
+            if (!card) return;
+
+            const bridge = window.OneClickBookmarksBridge;
+            if (!bridge || !bridge.openContextMenu) return;
+
             e.preventDefault();
-            openSettingsPage('search');
+            e.stopPropagation();
+
+            const inp = card.querySelector('input[type="search"]');
+            const isDefault = Boolean(inp && inp.dataset.isDefault === 'true');
+            const engineName = inp ? (inp.dataset.engine || inp.name) : '';
+            const anchor = card.querySelector('a');
+            const rawHref = anchor ? anchor.getAttribute('href') : '';
+            const siteUrl = (rawHref && rawHref !== '#') ? rawHref : '';
+
+            const menuItems = [];
+            if (siteUrl) {
+                menuItems.push(
+                    {
+                        label: 'Visit site',
+                        icon: 'open-new-tab',
+                        onClick: () => {
+                            window.location.href = siteUrl;
+                        }
+                    },
+                    {
+                        label: 'Copy URL',
+                        icon: 'copy',
+                        onClick: () => {
+                            if (bridge.copyTextToClipboard) bridge.copyTextToClipboard(siteUrl);
+                        }
+                    }
+                );
+            }
+
+            if (!isDefault && engineName) {
+                menuItems.push({
+                    label: 'Edit',
+                    icon: 'edit',
+                    onClick: () => {
+                        let storedData = searchUrls || { ...defaultSearches };
+                        try {
+                            const raw = localStorage.getItem('searchData') || localStorage.getItem('schData');
+                            if (raw) storedData = JSON.parse(raw);
+                        } catch (err) {}
+                        const existingEntry = storedData[engineName] || {};
+                        bridge.showBookmarkPromptDialog({
+                            title: 'Edit search bar',
+                            fields: [
+                                { label: 'Name', value: engineName, placeholder: 'Search engine name' },
+                                { label: 'Search URL', type: 'url', value: existingEntry.url || '', placeholder: 'https://example.com/search?q=%s' }
+                            ],
+                            onConfirm: ([newName, rawUrl]) => {
+                                if (!newName || !rawUrl) return false;
+                                let finalUrl = rawUrl;
+                                if (!/^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(finalUrl)) {
+                                    finalUrl = 'https://' + finalUrl;
+                                }
+                                try { new URL(finalUrl); } catch (err) { return false; }
+
+                                const nextData = {};
+                                let replaced = false;
+                                for (const [k, v] of Object.entries(storedData)) {
+                                    if (k === engineName) {
+                                        nextData[newName] = { ...v, url: finalUrl };
+                                        replaced = true;
+                                    } else if (k !== newName) {
+                                        nextData[k] = v;
+                                    }
+                                }
+                                if (!replaced) {
+                                    nextData[newName] = { url: finalUrl, state: 'on' };
+                                }
+                                localStorage.setItem('searchData', JSON.stringify(nextData));
+                                localStorage.removeItem('schData');
+                                searchUrls = nextData;
+                                renderMainSearchBars(searchUrls);
+                                updateAllContainerHeights();
+                            }
+                        });
+                    }
+                });
+            }
+
+            if (!isDefault && engineName) {
+                menuItems.push({
+                    label: 'Delete',
+                    icon: 'delete',
+                    danger: true,
+                    onClick: () => {
+                        const performDelete = () => {
+                            deleteMainSearchByName(engineName);
+                            card.remove();
+                            updateAllContainerHeights();
+                        };
+                        if (typeof showBrowserDeleteConfirm === 'function') {
+                            showBrowserDeleteConfirm(performDelete);
+                        } else {
+                            performDelete();
+                        }
+                    }
+                });
+            }
+
+            if (menuItems.length > 0) {
+                bridge.openContextMenu(e.clientX, e.clientY, menuItems);
+            }
         });
     }
 
@@ -1726,9 +1830,94 @@
         container.addEventListener('contextmenu', function(e) {
             const link = e.target.closest('.bookmarkItemContainer');
             if (!link) return;
+            const bridge = window.OneClickBookmarksBridge;
+            if (!bridge || !bridge.openContextMenu) return;
+
             e.preventDefault();
+            e.stopPropagation();
+
+            const titleElem = link.querySelector('.bookmarkTitle');
+            const oldName = titleElem ? titleElem.textContent.trim() : '';
+            const oldUrl = link.href || '';
             const side = container === bookmarkAreaRight ? 'right' : 'left';
-            openSettingsPage('bookmarks', side);
+            const storageKey = side === 'right' ? 'bookmarkRightData' : 'bookmarkLeftData';
+
+            bridge.openContextMenu(e.clientX, e.clientY, [
+                {
+                    label: 'Edit',
+                    icon: 'edit',
+                    onClick: () => {
+                        bridge.showBookmarkPromptDialog({
+                            title: 'Edit bookmark',
+                            fields: [
+                                { label: 'Name', value: oldName, placeholder: 'Bookmark name' },
+                                { label: 'URL', type: 'url', value: oldUrl, placeholder: 'https://...' }
+                            ],
+                            onConfirm: ([newName, rawUrl]) => {
+                                if (!newName || !rawUrl) return false;
+                                let finalUrl = rawUrl;
+                                if (!/^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(finalUrl)) {
+                                    finalUrl = 'https://' + finalUrl;
+                                }
+                                try { new URL(finalUrl); } catch (err) { return false; }
+
+                                link.href = finalUrl;
+                                if (titleElem) titleElem.textContent = newName;
+                                const img = link.querySelector('.bookmarkImage');
+                                if (img) loadFaviconWithFallback(img, finalUrl, 64, placeholderSvg);
+
+                                let storedData = side === 'right' ? (bookmarkRightData || {}) : (bookmarkLeftData || {});
+                                try {
+                                    const raw = localStorage.getItem(storageKey);
+                                    if (raw) storedData = JSON.parse(raw);
+                                } catch (err) {}
+
+                                const nextData = {};
+                                let replaced = false;
+                                for (const [k, v] of Object.entries(storedData)) {
+                                    if (k === oldName) {
+                                        nextData[newName] = { ...v, url: finalUrl, state: 'on' };
+                                        replaced = true;
+                                    } else if (k !== newName) {
+                                        nextData[k] = v;
+                                    }
+                                }
+                                if (!replaced) {
+                                    nextData[newName] = { url: finalUrl, state: 'on' };
+                                }
+                                localStorage.setItem(storageKey, JSON.stringify(nextData));
+                                if (side === 'right') bookmarkRightData = nextData;
+                                else bookmarkLeftData = nextData;
+                                saveMainBookmarksOrder();
+                            }
+                        });
+                    }
+                },
+                {
+                    label: 'Copy URL',
+                    icon: 'copy',
+                    onClick: () => {
+                        if (bridge.copyTextToClipboard) bridge.copyTextToClipboard(link.href);
+                    }
+                },
+                {
+                    label: 'Delete',
+                    icon: 'delete',
+                    danger: true,
+                    onClick: () => {
+                        const performDelete = () => {
+                            link.remove();
+                            deleteMainBookmarkItem(link);
+                            updateAllContainerHeights();
+                        };
+                        if (typeof showBrowserDeleteConfirm === 'function') {
+                            showBrowserDeleteConfirm(performDelete);
+                        } else {
+                            performDelete();
+                        }
+                    }
+                }
+            ]);
         });
     }
 

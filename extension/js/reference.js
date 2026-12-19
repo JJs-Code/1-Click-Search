@@ -2,7 +2,7 @@
 // Loaded in <head> on both main.html and settings.html before page-specific scripts.
 
 // Current extension version (displayed in settings.html#feedback / footer)
-const versionNo = '3.0.1';
+const versionNo = '3.0.2';
 
 // Apply header & clock visibility class on <html> immediately before <body> renders to prevent flash
 (function applyInitialHeaderVisibility() {
@@ -392,9 +392,6 @@ function detectMonochromeFaviconTone(imgEl, url) {
                 if (avgLum > 205) return 'light-color';
             }
 
-            // Dark rounded-square tiles or dark icons with white interior details (e.g. Trello):
-            // lift brightness + subtle edge glow on dark bars without flipping white details black.
-            if (avgLum < 115) return 'dark-tile';
             return null;
         }
     } catch (e) {
@@ -962,3 +959,89 @@ function focusOrOpenHomeTab() {
         window.location.href = 'main.html';
     }
 }
+
+// Close the current New Tab or Settings tab when pressing Back (mouse or keyboard)
+// and there are no previous history entries to navigate back to.
+(function setupCloseOnBack() {
+    if (typeof window === 'undefined') return;
+
+    const isMac = /Mac|iPhone|iPad|iPod/i.test(navigator.platform || '');
+    let pendingMouseBackClose = false;
+
+    function isCloseOnBackEnabled() {
+        try {
+            const raw = localStorage.getItem('closeOnBack');
+            if (raw === null) return false;
+            let parsed = raw;
+            try { parsed = JSON.parse(raw); } catch (e) {}
+            return parsed === 'on';
+        } catch (e) {
+            return false;
+        }
+    }
+
+    function hasNoBackHistory() {
+        if (typeof window.navigation !== 'undefined' && typeof window.navigation.canGoBack === 'boolean') {
+            return !window.navigation.canGoBack;
+        }
+        return window.history.length <= 1;
+    }
+
+    function closeCurrentTab() {
+        if (typeof chrome !== 'undefined' && chrome.tabs && chrome.tabs.getCurrent && chrome.tabs.remove) {
+            chrome.tabs.getCurrent((tab) => {
+                if (tab && typeof tab.id === 'number') {
+                    chrome.tabs.remove(tab.id, () => {
+                        if (chrome.runtime && chrome.runtime.lastError) {
+                            window.close();
+                        }
+                    });
+                } else {
+                    window.close();
+                }
+            });
+        } else {
+            window.close();
+        }
+    }
+
+    function isEditableTarget(target) {
+        if (!target) return false;
+        const tag = target.tagName;
+        return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || !!target.isContentEditable;
+    }
+
+    window.addEventListener('mousedown', (e) => {
+        if (e.button !== 3) return;
+        pendingMouseBackClose = isCloseOnBackEnabled() && hasNoBackHistory();
+    }, true);
+
+    window.addEventListener('mouseup', (e) => {
+        if (e.button !== 3) return;
+        const shouldClose = pendingMouseBackClose;
+        pendingMouseBackClose = false;
+        if (shouldClose && isCloseOnBackEnabled() && hasNoBackHistory()) {
+            e.preventDefault();
+            closeCurrentTab();
+        }
+    }, true);
+
+    const resetPendingMouseBack = () => { pendingMouseBackClose = false; };
+    window.addEventListener('blur', resetPendingMouseBack);
+    window.addEventListener('hashchange', resetPendingMouseBack);
+    window.addEventListener('popstate', resetPendingMouseBack);
+
+    window.addEventListener('keydown', (e) => {
+        if (e.repeat || !isCloseOnBackEnabled()) return;
+
+        const isDedicatedBack = e.key === 'BrowserBack' || e.code === 'BrowserBack';
+        const isWinLinuxBack = !isMac && e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey && e.key === 'ArrowLeft';
+        const isMacBack = isMac && e.metaKey && !e.ctrlKey && !e.altKey && !e.shiftKey &&
+            (e.key === 'ArrowLeft' || e.key === '[') && !isEditableTarget(e.target);
+
+        if ((isDedicatedBack || isWinLinuxBack || isMacBack) && hasNoBackHistory()) {
+            e.preventDefault();
+            closeCurrentTab();
+        }
+    }, true);
+})();

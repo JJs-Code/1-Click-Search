@@ -251,7 +251,6 @@
             img.classList.toggle('chromeBookmarkIconInvertLight', tone === 'light');
             img.classList.toggle('chromeBookmarkIconInvertHueDark', tone === 'dark-color');
             img.classList.toggle('chromeBookmarkIconInvertHueLight', tone === 'light-color');
-            img.classList.toggle('chromeBookmarkIconLiftDark', tone === 'dark-tile');
         };
         img.addEventListener('load', applyMonochromeTone);
 
@@ -271,8 +270,7 @@
                         'chromeBookmarkIconInvertDark',
                         'chromeBookmarkIconInvertLight',
                         'chromeBookmarkIconInvertHueDark',
-                        'chromeBookmarkIconInvertHueLight',
-                        'chromeBookmarkIconLiftDark'
+                        'chromeBookmarkIconInvertHueLight'
                     );
                     fallbackToExtensionResolver();
                 }
@@ -419,6 +417,7 @@
     const CONTEXT_ICON_PATHS = {
         'new-folder': 'M20 6h-8l-2-2H4c-1.11 0-1.99.89-1.99 2L2 18c0 1.11.89 2 2 2h16c1.11 0 2-.89 2-2V8c0-1.11-.89-2-2-2zm-1 8h-3v3h-2v-3h-3v-2h3V9h2v3h3v2z',
         'open-new-tab': 'M19 19H5V5h7V3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14c1.1 0 2-.9 2-2v-7h-2v7zM14 3v2h3.59l-9.83 9.83 1.41 1.41L19 6.41V10h2V3h-7z',
+        'copy': 'M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z',
         'bookmarks-bar': 'M5 21c-1.1 0-2-.9-2-2V5c0-1.1.9-2 2-2h14c1.1 0 2 .9 2 2v14c0 1.1-.9 2-2 2H5zm0-13h14V5H5v3zm14 2H5v9h14v-9z',
         'align-left': 'M15 15H3v2h12v-2zm0-8H3v2h12V7zM3 13h18v-2H3v2zm0 8h18v-2H3v2zM3 3v2h18V3H3z',
         'align-center': 'M7 15v2h10v-2H7zm-4 6h18v-2H3v2zm0-8h18v-2H3v2zm4-6v2h10V7H7zM3 3v2h18V3H3z',
@@ -426,6 +425,7 @@
         'text-off': 'M2.81 2.81 1.39 4.22l18.39 18.39 1.41-1.41L2.81 2.81zM10.9 4 9.69 7.19l1.6 1.6L12 6.9l2.4 6.4h1.4l1.75 1.35L13.1 4h-2.2zM8.31 10.81 5.2 19h2.3l1.35-3.6h4.05l-2.1-2.1H9.6l.34-.86-1.63-1.63z',
         'settings': 'M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.49.49 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.484.484 0 0 0-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96a.49.49 0 0 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.07.62-.07.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z',
         'bookmarks': 'M19 18l2 1V3c0-1.1-.9-2-2-2H8.99C7.89 1 7 1.9 7 3h10c1.1 0 2 .9 2 2v13zM15 5H5c-1.1 0-2 .9-2 2v16l7-3 7 3V7c0-1.1-.9-2-2-2z',
+        'reload': 'M17.65 6.35A7.958 7.958 0 0 0 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08A5.99 5.99 0 0 1 12 18c-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z',
         'hide': 'M12 7c2.76 0 5 2.24 5 5 0 .65-.13 1.26-.36 1.83l2.92 2.92c1.51-1.26 2.7-2.89 3.43-4.75-1.73-4.39-6-7.5-11-7.5-1.4 0-2.74.25-3.98.7l2.16 2.16C10.74 7.13 11.35 7 12 7zM2 4.27l2.28 2.28.46.46A11.804 11.804 0 0 0 1 12c1.73 4.39 6 7.5 11 7.5 1.55 0 3.03-.3 4.38-.84l.42.42L19.73 22 21 20.73 3.27 3 2 4.27zM7.53 9.8l1.55 1.55c-.05.21-.08.43-.08.65 0 1.66 1.34 3 3 3 .22 0 .44-.03.65-.08l1.55 1.55c-.67.33-1.41.53-2.2.53-2.76 0-5-2.24-5-5 0-.79.2-1.53.53-2.2zm4.31-.78 3.15 3.15.02-.16c0-1.66-1.34-3-3-3l-.17.01z',
         'edit': 'M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a.996.996 0 0 0 0-1.41l-2.34-2.34a.996.996 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z',
         'delete': 'M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z'
@@ -582,6 +582,40 @@
         menu.style.top = `${top}px`;
     }
 
+    /** Copies `text` to the clipboard with a textarea fallback. */
+    function copyTextToClipboard(text) {
+        if (!text) return;
+        const fallbackCopy = () => {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            ta.setAttribute('readonly', '');
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            try { document.execCommand('copy'); } catch (err) {}
+            ta.remove();
+        };
+        if (typeof navigator !== 'undefined' && navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).catch(fallbackCopy);
+        } else {
+            fallbackCopy();
+        }
+    }
+
+    /** Returns true when the extension is loaded unpacked in Developer Mode (no store update_url). */
+    function isDevUnpackedExtension() {
+        if (typeof chrome === 'undefined' || !chrome.runtime || !chrome.runtime.getManifest) {
+            return false;
+        }
+        try {
+            const manifest = chrome.runtime.getManifest();
+            return Boolean(manifest && !manifest.update_url && typeof chrome.runtime.reload === 'function');
+        } catch (err) {
+            return false;
+        }
+    }
+
     /** Builds the context menu items for the Bookmarks Bar configuration/actions menu. */
     function buildEmptyBarContextItems() {
         const isCentered = isSettingEnabled('centerChromeBookmarksBar', true);
@@ -652,7 +686,20 @@
                         window.open('chrome://bookmarks/', '_blank');
                     }
                 }
-            },
+            }
+        );
+
+        if (isDevUnpackedExtension()) {
+            menuItems.push({
+                label: 'Reload extension',
+                icon: 'reload',
+                onClick: () => {
+                    chrome.runtime.reload();
+                }
+            });
+        }
+
+        menuItems.push(
             {
                 label: 'Hide bookmarks bar',
                 icon: 'hide',
@@ -741,6 +788,13 @@
                         } else {
                             window.open(node.url, '_blank', 'noopener,noreferrer');
                         }
+                    }
+                },
+                {
+                    label: 'Copy URL',
+                    icon: 'copy',
+                    onClick: () => {
+                        copyTextToClipboard(node.url);
                     }
                 },
                 {
@@ -1769,6 +1823,7 @@
         overflowBtn.classList.add('hidden');
 
         if (!isSettingEnabled('showChromeBookmarksBar', true) || items.length === 0) {
+            updateHeaderOverlapClasses();
             return;
         }
 
@@ -1780,9 +1835,15 @@
         const borderLeft = (parseFloat(barStyle.borderLeftWidth) || 0) * barScale;
         const borderRight = (parseFloat(barStyle.borderRightWidth) || 0) * barScale;
         const isBarShape = document.documentElement.classList.contains('bookmarks-bar-shape-bar');
-        const maxBarWidth = (window.innerWidth / pageZoom) - (isBarShape ? 0 : 32);
+        const computedMaxW = (!isBarShape && barStyle.maxWidth && barStyle.maxWidth.endsWith('px'))
+            ? parseFloat(barStyle.maxWidth) * barScale
+            : Infinity;
+        const maxBarWidth = Math.min((window.innerWidth / pageZoom) - (isBarShape ? 0 : 24), computedMaxW);
         const totalAvailable = maxBarWidth - padLeft - padRight - borderLeft - borderRight;
-        if (totalAvailable <= 0) return;
+        if (totalAvailable <= 0) {
+            updateHeaderOverlapClasses();
+            return;
+        }
 
         // First check if all items fit without the overflow button
         const gap = 4 * barScale;
@@ -1804,9 +1865,12 @@
             return;
         }
 
-        // Reserve space for the "»" overflow button and recompute how many fit
-        const overflowBtnWidth = 32 * barScale;
-        const availableWithOverflow = Math.max(0, totalAvailable - overflowBtnWidth);
+        // Reserve space for the "»" overflow button + its flex gap and recompute how many fit
+        overflowBtn.classList.remove('hidden');
+        const measuredOverflowWidth = overflowBtn.getBoundingClientRect().width / pageZoom;
+        overflowBtn.classList.add('hidden');
+        const overflowBtnWidth = Math.max(32 * barScale, measuredOverflowWidth || 0);
+        const availableWithOverflow = Math.max(0, totalAvailable - overflowBtnWidth - gap - 2);
         usedWidth = 0;
         overflowStartIndex = items.length;
 
@@ -1850,11 +1914,16 @@
                 overlapsLeft = true;
             }
         }
+        if (!overlapsLeft && binEl && window.getComputedStyle(binEl).display !== 'none') {
+            const br = binEl.getBoundingClientRect();
+            if (br.width > 0 && barRect.left < br.right + 12) {
+                overlapsLeft = true;
+            }
+        }
 
         let overlapsRight = false;
-        const rightAnchor = (settingsEl && window.getComputedStyle(settingsEl).display !== 'none') ? settingsEl : binEl;
-        if (rightAnchor) {
-            const rr = rightAnchor.getBoundingClientRect();
+        if (settingsEl && window.getComputedStyle(settingsEl).display !== 'none') {
+            const rr = settingsEl.getBoundingClientRect();
             if (rr.width > 0 && barRect.right > rr.left - 12) {
                 overlapsRight = true;
             }
@@ -2003,6 +2072,12 @@
         cancelAnimationFrame(resizeRaf);
         resizeRaf = requestAnimationFrame(updateOverflowLayout);
     });
+
+    if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(() => {
+            requestAnimationFrame(updateOverflowLayout);
+        });
+    }
 
     window.addEventListener('storage', (e) => {
         if (e.key === 'showChromeBookmarksBar' || e.key === 'centerChromeBookmarksBar' || e.key === 'hideChromeBookmarksBarText' || e.key === 'showChromeBookmarksBarText' || e.key === 'chromeBookmarksBarBorder' || e.key === 'chromeBookmarksBarShape' || e.key === 'chromeBookmarksBarTheme' || e.key === 'chromeBookmarksBarMaterial' || e.key === 'chromeBookmarksBarScale' || e.key === 'selectedBackground' || e.key === 'dailyBackground' || e.key === 'customBackgroundUrl') {
@@ -2157,7 +2232,11 @@
     window.OneClickBookmarksBridge = Object.assign(window.OneClickBookmarksBridge || {}, {
         previewBarDrop,
         clearBarDrop,
-        commitBarDrop
+        commitBarDrop,
+        openContextMenu,
+        closeContextMenu,
+        showBookmarkPromptDialog,
+        copyTextToClipboard
     });
 
     loadChromeBookmarksBar();

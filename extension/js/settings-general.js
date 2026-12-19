@@ -73,6 +73,7 @@ function setupAllToggles() {
         localStorage.removeItem('showChromeBookmarksBarText');
     }
     setupSettingToggle('deleteWarningCheckbox', 'deleteWarning', 'on');
+    setupSettingToggle('closeOnBackCheckbox', 'closeOnBack', 'off');
     setupClockFormatSelector();
 }
 
@@ -158,6 +159,12 @@ function getGeneralSettingsObj() {
         try { showClock = JSON.parse(rawShowClock); } catch(e) { showClock = rawShowClock; }
     }
 
+    let closeOnBack = 'off';
+    const rawCloseOnBack = localStorage.getItem('closeOnBack');
+    if (rawCloseOnBack !== null) {
+        try { closeOnBack = JSON.parse(rawCloseOnBack); } catch(e) { closeOnBack = rawCloseOnBack; }
+    }
+
     let showChromeBookmarksBar = 'on';
     const rawShowBookmarksBar = localStorage.getItem('showChromeBookmarksBar');
     if (rawShowBookmarksBar !== null) {
@@ -227,6 +234,7 @@ function getGeneralSettingsObj() {
         deleteWarning: deleteWarning === 'off' ? 'off' : 'on',
         showLogo: showLogo === 'off' ? 'off' : 'on',
         showClock: showClock === 'off' ? 'off' : 'on',
+        closeOnBack: closeOnBack === 'on' ? 'on' : 'off',
         showChromeBookmarksBar: showChromeBookmarksBar === 'off' ? 'off' : 'on',
         centerChromeBookmarksBar: centerChromeBookmarksBar === 'off' ? 'off' : 'on',
         hideChromeBookmarksBarText: hideChromeBookmarksBarText === 'on' ? 'on' : 'off',
@@ -452,6 +460,10 @@ function processImport(rawInput) {
         if (typeof parsedGeneral.showClock !== 'undefined') {
             const showClockVal = parsedGeneral.showClock === 'off' ? 'off' : 'on';
             localStorage.setItem('showClock', JSON.stringify(showClockVal));
+        }
+        if (typeof parsedGeneral.closeOnBack !== 'undefined') {
+            const closeOnBackVal = parsedGeneral.closeOnBack === 'on' ? 'on' : 'off';
+            localStorage.setItem('closeOnBack', JSON.stringify(closeOnBackVal));
         }
         if (typeof parsedGeneral.showChromeBookmarksBar !== 'undefined') {
             const showBarVal = parsedGeneral.showChromeBookmarksBar === 'off' ? 'off' : 'on';
